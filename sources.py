@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from bs4 import BeautifulSoup
-from pypdf import PdfReader
+from pypdf import PdfReader, __version__ as pypdf_version
 
 SOURCES = {
     "fund": ("教育部接受捐助獎學基金會", "https://www.edu.tw/scholarshipinfo/Default.aspx"),
@@ -81,6 +81,8 @@ def record(key, url, title, published, body):
 def schedule(data):
     if not data.startswith(b"%PDF-"):
         raise ValueError("簡章未傳回 PDF")
+    if tuple(map(int, pypdf_version.split(".")[:2])) < (7, 2):
+        raise ValueError("請依 README 更新 pypdf 至 7.2.0 以上，再解析簡章")
     pdf = PdfReader(BytesIO(data))
     for i, sheet in enumerate(pdf.pages[:5], 1):
         raw = unicodedata.normalize("NFKC", sheet.extract_text() or "")

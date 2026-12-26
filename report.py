@@ -1,9 +1,13 @@
+from base64 import b64encode
 from collections import Counter
 from datetime import date, timedelta
+from hashlib import sha256
 import re
 from html import escape as h
 from pathlib import Path
 from string import Template
+
+from bs4 import BeautifulSoup
 
 from sources import SOURCES, allowed_url
 
@@ -119,7 +123,8 @@ def render(state):
                 or not any(d["date"] + " " + d["time"] == deadline for d in item["deadlines"])):
             reviews.append(f'<p class="issue" data-review="{key}">{SOURCES[key][0]}的公告有異動或未能核對，請查最新原文。</p>')
     base = Path(__file__).parent
-    board = Template((base / "view.html").read_text(encoding="utf-8")).substitute(
+    template = (base / "view.html").read_text(encoding="utf-8")
+    board = Template(template).substitute(
         checked=h(now), count=len(items), ok=len(sources)-len(errors), total=len(sources),
         note=note, warn=warn, reviews="".join(reviews), sources="".join(sources), options="".join(options), filters=chips,
         records="".join(item for _, item in sorted(items, key=lambda x: x[0])))
@@ -127,4 +132,8 @@ def render(state):
     for filename in ("schools.js", "matching.js", "app.js"):
         script = (base / filename).read_text(encoding="utf-8")
         shell = shell.replace(f'<script src="{filename}"></script>', f"<script>\n{script}\n</script>")
+    # Only trust scripts from the bundled files, never from announcement data.
+    trusted = BeautifulSoup(template + shell, "html.parser").find_all("script", src=False)
+    hashes = " ".join("'sha256-" + b64encode(sha256(s.string.encode()).digest()).decode() + "'" for s in trusted)
+    shell = shell.replace("script-src 'self' file:", "script-src " + hashes)
     return shell.split("<!--BOARD-->")[0] + board + shell.split("<!--END-BOARD-->")[1]

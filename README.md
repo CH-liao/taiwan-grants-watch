@@ -85,12 +85,14 @@
 
 ## 從原始碼執行
 
-公告更新需要 Python 3.10 以上與兩個套件。在專案目錄執行下列指令，第二行會連網讀取公告並更新本機報表。
+公告更新需要 Python 3.10 以上。建議在獨立的 Python 3.11.5 以上環境中使用下列已鎖定版本與雜湊的套件。既有環境也需更新，才能使用含安全修補的 PDF 解析器及其加密文件讀取套件。第二行會連網讀取公告並更新本機報表。
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.lock
 python -B watch.py
 ```
+
+若仍使用 Python 3.10 至 3.11.4，可用 `python -m pip install -r requirements.txt` 保留相容性。這些版本無法使用含完整安全修補的 Soup Sieve 4，請優先升級 Python。
 
 離線測試分別使用 Python 和 Node.js 的內建測試工具。
 
