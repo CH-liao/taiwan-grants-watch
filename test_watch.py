@@ -1,4 +1,6 @@
 import unittest
+from base64 import b64encode
+from hashlib import sha256
 from copy import deepcopy
 from unittest.mock import Mock, patch
 
@@ -72,6 +74,17 @@ class WatchTests(unittest.TestCase):
         self.assertIn("測試獎學金", page)
         self.assertNotIn("<script>untrustedTitle()</script>", page)
 
+    def test_offline_scripts_match_policy(self):
+        page = BeautifulSoup(render(self.base), "html.parser")
+        policy = page.find("meta", attrs={"http-equiv": "Content-Security-Policy"})["content"]
+        allowed = policy.split("script-src ", 1)[1].split(";")[0].split()
+        scripts = page.find_all("script")
+        self.assertEqual(len(scripts), 3)
+        self.assertCountEqual(allowed, [
+            "'sha256-" + b64encode(sha256(script.string.encode()).digest()).decode() + "'"
+            for script in scripts
+        ])
+
     def test_offline_report_flags_edited_or_unavailable_linked_notices(self):
         row = dict(self.notice, id="51", body="申請截止：116年3月2日中午12時")
         state = compare({}, {"youth": [row]}, FIRST)
@@ -121,6 +134,12 @@ class WatchTests(unittest.TestCase):
         with patch("sources.page", return_value=detail), patch("sources.sleep"):
             result = list(news_rows(root, URL, "fund"))
         self.assertEqual([row["published"] for row in result], ["2026-12-01", "2026-12-02"])
+
+    def test_old_pdf_reader_is_not_used(self):
+        with patch("sources.pypdf_version", "6.16.2"), patch("sources.PdfReader") as reader:
+            with self.assertRaisesRegex(ValueError, "pypdf"):
+                schedule(b"%PDF-1.7")
+            reader.assert_not_called()
 
     def test_pdf_schedule_excludes_dates_outside_submission_windows(self):
         sheet = Mock()
