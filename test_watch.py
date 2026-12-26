@@ -126,6 +126,23 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(len(page.select(".deadline.soon")), 1)
         self.assertIn("open", page.article["data-groups"])
 
+    def test_result_and_statistics_are_not_missing_application_dates(self):
+        for title in ["第1次定期檢核複核結果公告", "獎學金得獎名單", "留學研習人數統計"]:
+            state = compare({}, {"fund": [dict(self.notice, title=title, body="詳附件")]}, FIRST)
+            page = BeautifulSoup(render(state), "html.parser")
+            self.assertIn("info", page.article["data-groups"].split())
+            self.assertNotIn("未能確認截止日", page.article.text)
+
+    def test_reviewed_deadline_does_not_survive_source_changes(self):
+        row = dict(self.notice, body="詳附件")
+        key = sha256("\n".join(row[f] for f in ("url", "title", "published", "body")).encode()).hexdigest()[:16]
+        with patch.dict("report.SUPPLEMENTS", {key: ("", [("2026-12-26", "12:30", "測試", "說明")])}):
+            state = compare({}, {"fund": [row]}, FIRST)
+            page = BeautifulSoup(render(state), "html.parser")
+            self.assertIn("expired", page.article["data-groups"].split())
+            state = compare(state, {"fund": [dict(row, body="已延期，另行通知")]}, NEXT)
+            self.assertNotIn("2026-12-26 12:30", render(state))
+
     def test_last_edit_survives_unmodified_refresh(self):
         updated = dict(self.notice, body="申請截止：116年1月22日")
         state = compare(self.base, {"fund": [updated]}, NEXT)

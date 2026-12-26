@@ -52,7 +52,9 @@ def _is_deadline(left, right, paired):
     if action and until:
         return True
     limit = re.match(r"(?:[（(]含[）)])?(?:以?前(?!往|後|夕|述)|為?止)", right)
-    return limit and (action or _ACTION.search(right.split("，")[0]))
+    # A filing instruction can name the destination before the actual submission verb.
+    upload = re.match(r"前，於[^，。]{1,30}，(?:上傳|提交|繳交)", right)
+    return limit and (action or _ACTION.search(right.split("，")[0]) or upload)
 
 
 def find_deadlines(text: str) -> list[dict]:

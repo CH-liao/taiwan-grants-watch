@@ -4,7 +4,7 @@ const groups = [
   ["就學與戶籍", "level year school major city resident score incomeStatus citizen mode"],
   ["成績與獎懲", "passed conduct clean rank annualConduct"],
   ["經濟與身分", "hardship special indigenous disability income eligible otherAward funded"],
-  ["青領與海外留學", "youth plan masterRoute doctorate"]
+  ["青領與海外留學", "youth116 youthExcluded plan masterRoute doctorate"]
 ];
 const statusNames = {all:"全部",match:"初步相符",maybe:"待確認",no:"條件不符",closed:"已截止",saved:"收藏"};
 const saved = new Set(), ready = new Set(), expanded = new Set();
@@ -111,7 +111,9 @@ function choose(key) {
     function more() {
       for(const row of matches.slice(start,start+60)) {
         const button=action(row.name,"",()=>select(row.id));
-        const count=catalog.filter(g=>pickingSchool?g.school===row.id:g.school===school && g.majors?.includes(row.id)).length;
+        const count=catalog.filter(g=>pickingSchool
+          ? g.school && inScope(g,"all",row.id)
+          : school && directory[school] && inScope(g,"department",school,row.id)).length;
         const detail=[row.city,count?"收錄 "+count+" 項":""].filter(Boolean).join(" · ");
         if(detail) button.append(create("small",detail));
         button.setAttribute("aria-pressed",String(row.id===$("f-"+key).value));
@@ -295,8 +297,9 @@ function card(row){
     update();
   });
   button.setAttribute("aria-controls",more.id);
+  const docKey=(row.referral ? row.id+":"+row.referral : row.id)+":";
   function update(){
-    const count=row.docs.filter((_,i)=>ready.has(row.id+":"+i)).length;
+    const count=row.docs.filter((_,i)=>ready.has(docKey+i)).length;
     more.hidden=!expanded.has(row.id);
     button.setAttribute("aria-expanded",String(!more.hidden));
     button.textContent=(more.hidden?"＋ ":"− ")+"資格與文件"+(count?"　"+count+" / "+row.docs.length:"");
@@ -304,7 +307,7 @@ function card(row){
   foot.append(button,external(row.url,"官方原文"));
   const list=create("div",undefined,"checklist");
   for(const [i,doc] of row.docs.entries()){
-    const key=row.id+":"+i;
+    const key=docKey+i;
     const label=create("label"), check=create("input");
     check.type="checkbox";
     check.checked=ready.has(key);
@@ -316,6 +319,7 @@ function card(row){
     list.append(label);
   }
   more.append(evidence(row),create("strong","申請前逐項確認"),list,create("p",row.note));
+  if(row.id==="youth")more.append(external("https://www.yda.gov.tw/upload/plan/file/809a306e-c8f5-4bc3-b67c-89b6f9d525de.pdf#page=1","116 年計畫第四點"),"　",external("https://ycnp.yda.gov.tw/default/index/faq.basic","青年署申請問答"));
   if(row.id.startsWith("ind-"))more.append(external("https://www.gov.tw/News_Content_2_370175","申辦與文件說明"));
   update();
   box.append(foot,more);

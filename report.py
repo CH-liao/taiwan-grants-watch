@@ -20,6 +20,64 @@ def link(url, text):
     return f'<a href="{h(url)}" target="_blank" rel="noopener noreferrer">{h(text)} ↗</a>'
 
 
+# Only use manually checked supplements while the source text and URL still match.
+# A changed notice falls back to its own dates, never a previous year's deadline.
+SUPPLEMENTS = {
+    "7095188bcf0d77d8": ("116 年 1 月、7 月分兩梯受理，申請與補件期限分別列 2 月 1 日、8 月 2 日，請依官方平臺確認各梯截止時刻。", []),
+    "b5b5b978cfe30a38": ("", [("2024-09-30", "", "同學年學校送件期限", "以郵戳為憑。學生依原校規定提前送件。")]),
+    "5f387d214a7038f1": ("", [("2025-09-30", "", "同學年學校送件期限", "以郵戳為憑。學生依原校規定提前送件。")]),
+    "43b2f5beecdf4628": ("", [("2025-09-30", "", "同學年學校送件期限", "以郵戳為憑。學生依原校規定提前送件。")]),
+    "318d013ee27b2c7e": ("", [("2026-09-30", "", "同學年學校送件期限", "以郵戳為憑。學生依原校規定提前送件。")]),
+    "cd3e38f2e81e6fc2": ("", [
+        ("2027-01-19", "19:00", "歐方預提案截止（臺灣時間）", "原訂中歐時間 12:00 CET。完整提案限受邀者。")]),
+    "346d2c3de93a34f6": ("線上系統延後至 2026-12-24 開放，清單所列 12 月 2 日為徵求起日。", []),
+    "fa861cdc9e962b86": ("國內申請與法方報名須分別完成。法方按法國時間受理，推薦機構須於 2027-02-01 前函送國科會。", []),
+    "a7c7bc718551104b": ("公告標題為主題式跨層次系統整合教學聯盟，所附文件卻是垂直應用示範基地暨跨校推廣計畫。案別及期限請向教育部核對。", []),
+    "417482ac39d36494": ("網頁正文列 115 年，附件 PDF 伍、二列 116 年 1 月 29 日及 7 月 30 日。年度不一致，請向教育部確認。", []),
+    "8d1b3bbdc1342078": ("", [
+        ("2027-01-18", "12:00", "教育部計畫網站", "每校限一案，線上申請並上傳用印計畫書。")]),
+    "ba4ccfe8ffb29dd4": ("", [
+        ("2026-12-18", "", "業務獎勵第一階段", "地方政府及社區大學確認申請意向，社大須預留地方政府審核時間。"),
+        ("2027-01-29", "", "社區大學經費補助", "地方政府彙整送部。"),
+        ("2027-02-19", "", "業務獎勵第二階段", "上傳資料並函報，第一階段申請意向不能再修改。"),
+        ("2027-03-05", "", "公共參與特色議題", "地方政府送件。各案請分別查閱教育部附件。")]),
+    "c3c6938553ca437f": ("上半年活動於前一年 11 月 1–30 日受理，下半年活動於當年 5 月 1–31 日受理。請核對函送及系統上傳要求。", []),
+    "446cc5e8a5d64418": ("地方政府所屬機關及單位依教育部公告期程。其所屬非營利機構及團體、其他終身學習機構為前一年 11 月 1–30 日。", []),
+    "f3e0aba040d09196": ("第一期雙週誌補填提醒，原文列 11 月 3 日前，未列年份。請查定期檢核通知。", []),
+    "ef90dd895f0b8550": ("上半年活動於前一年 11 月 1–30 日受理，下半年活動於當年 5 月 1–31 日受理。", []),
+    "a1958eb48567390d": ("上半年活動於前一年 11 月 1–30 日受理，下半年活動於當年 5 月 1–31 日受理。社會童軍另按年度辦理。", []),
+    "82c6a773de32a7de": ("網頁寫當年 11 月，附件實施要點對民間團體寫前一年 11 月。請向教育部確認適用年度及對象。", []),
+    "f5d19c4c9e319c9d": ("", [
+        ("2027-03-02", "12:00", "計畫附件第六點", "線上申請自 2026-12-01 中午 12 時開始。")]),
+    "23fd47c4a48795b7": ("", [
+        ("2027-01-08", "17:00", "健康照護領域", "以數位產業署指定線上系統紀錄為準。"),
+        ("2027-01-20", "17:00", "智慧製造、智慧商業服務領域", "各依所屬主辦單位線上系統的收件時間。")]),
+}
+
+# These are fixed references, never URLs taken from an incoming announcement.
+REFERENCES = {
+    "b5b5b978cfe30a38": [("同學年收件公告", "https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&s=00A8DE2D5DE10339")],
+    "5f387d214a7038f1": [("同學年收件公告", "https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&s=A672F9DBEACF986F")],
+    "43b2f5beecdf4628": [("同學年收件公告", "https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&s=A672F9DBEACF986F")],
+    "318d013ee27b2c7e": [("同學年收件公告", "https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&s=5906A0432F689FB4")],
+    "cd3e38f2e81e6fc2": [("歐方日程", "https://era4health.eu/calls/NanoDiagNCD2027.php")],
+    "8d1b3bbdc1342078": [("教育部徵件公告", "https://proj.moe.edu.tw/GE/News_Content.aspx?n=6987&s=24815&sms=14744")],
+    "23fd47c4a48795b7": [("數位產業署", "https://moda.gov.tw/ADI/news/events/21748"),
+             ("中小及新創企業署", "https://www.sme.gov.tw/article-tw-2275-15380"),
+             ("商業發展署", "https://www.aoc.gov.tw/showPublic/833")],
+}
+
+
+def notice_kind(title):
+    if re.search(r"檢核(?:複核)?結果公告|獎學金(?:得獎|正取)名單", title):
+        return "結果公告，請查看名單與後續通知"
+    if title.endswith("人數統計"):
+        return "統計資料，非申請公告"
+    if title.endswith(("修正公告", "修訂公告")) and re.search(r"計畫|作業須知", title):
+        return "辦法修訂通知，申請期程另依計畫規定"
+    return ""
+
+
 def flags(quote, key):
     if key == "fund" and "請學校" in quote:
         return "學校送件，學生請另查校內期限"
@@ -27,6 +85,8 @@ def flags(quote, key):
         return "限入學許可補件"
     if key == "study" and "報名" in quote:
         return "網路報名"
+    if "提送成果報告" in quote:
+        return "成果報告，非新案申請"
     if key == "nstc":
         return "徵求截止"
     return "期限"
@@ -42,9 +102,17 @@ def show_notice(row, key, now, stale, counts):
         groups.append("updated")
     if missing or stale:
         groups.append("stale")
-    deadlines = sorted(row["deadlines"], key=lambda d: (d["date"], d["time"] or "23:59"))
+    signature = sha256("\n".join(row[f] for f in ("url", "title", "published", "body")).encode()).hexdigest()[:16]
+    note, checked = SUPPLEMENTS.get(signature, ("", []))
+    deadlines = [dict(date=d, time=t, label=label, quote=q) for d, t, label, q in checked]
+    deadlines = deadlines or sorted(row["deadlines"], key=lambda d: (d["date"], d["time"] or "23:59"))
+    info = notice_kind(row["title"]) if not deadlines else ""
     today = now[:10]
     dates, active = [], []
+    if note or info:
+        dates.append(f'<p class="check">{h(note or info)}</p>')
+    for label, url in REFERENCES.get(signature, []):
+        dates.append(f'<a href="{h(url)}" target="_blank" rel="noopener noreferrer">{h(label)} ↗</a> ')
     for d in deadlines:
         day, clock = d["date"], d["time"]
         remaining = (date.fromisoformat(day) - date.fromisoformat(today)).days
@@ -54,19 +122,23 @@ def show_notice(row, key, now, stale, counts):
             active.append(day)
         tag = "早於發布日，請核對" if warning else "日期已過" if expired else (
             "今天" if not remaining else f"還有 {remaining} 天")
+        if not expired and key == "study" and "補件" in d["quote"]:
+            tag += "（僅補件）"
         if stale or missing:
             tag = "舊資料"
         tone = "past" if expired or stale or missing else "soon" if remaining <= 14 else "live"
         dates.append(f'<div class="deadline {tone}"><div><b>{h(day)} {h(clock)}</b> '
-                     f'<span>{tag}</span></div><div><strong>{flags(d["quote"],key)}</strong> '
+                     f'<span>{tag}</span></div><div><strong>{h(d.get("label") or flags(d["quote"],key))}</strong> '
                      f'{h(d["quote"])}</div></div>')
     if active:
         groups.append("open")
         if active[0] <= (date.fromisoformat(today) + timedelta(days=30)).isoformat():
             groups.append("soon")
+    elif info and not (missing or stale):
+        groups.append("info")
     elif not (missing or stale):
         groups.append("expired" if deadlines and not any(x["date"] < row["published"] for x in deadlines) else "verify")
-    if not deadlines:
+    if not deadlines and not (info or note):
         note = "未能確認截止日，請查看原文及附件"
         excerpt = re.search(r"[^。\n]{0,14}截止日期分別為[^。\n，]{1,78}", row["body"])
         if excerpt:
@@ -110,7 +182,7 @@ def render(state):
     warn = f'<div class="issue" role="alert">{"<br>".join(errors)}</div>' if errors else ""
     filters = [("all", "全部"), ("student", "獎學金與青領"), ("updated", "新增與修改"),
                ("soon", "30 天內到期"), ("open", "期限未過"), ("verify", "需核對"),
-               ("expired", "期限已過"), ("stale", "舊資料")]
+               ("expired", "期限已過"), ("info", "結果與資訊"), ("stale", "舊資料")]
     chips = "".join(f'<button data-tab="{key}" aria-pressed="{str(key=="all").lower()}">'
                     f'{name} <b>{counts[key]}</b></button>' for key, name in filters)
     initial = all(row["status"] == "base" for s in state["sources"].values() for row in s["items"].values())

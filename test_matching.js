@@ -34,7 +34,7 @@ test('校級與院系獎助逐筆對應校系名錄、學校官方來源與合�
     assert.ok(schools[g.school], g.id);
     const url = new URL(g.url);
     assert.equal(url.protocol, 'https:');
-    assert.match(url.hostname, /\.edu\.tw$/);
+    assert.ok(url.hostname.endsWith(".edu.tw") || ["nccudf.org.tw","www.aat.org.tw","www.gfc.org.tw"].includes(url.hostname), g.id);
     const key = g.school + g.title;
     assert.ok(!seen.has(key), key);
     seen.add(key);
@@ -48,6 +48,13 @@ test('校級與院系獎助逐筆對應校系名錄、學校官方來源與合�
       city:g.cities, mode:g.mode && [g.mode]})) {
       for (const value of values || []) assert.ok(fields[key][1][value], g.id);
     }
+    for (const [school,names] of Object.entries(g.alsoAt || {}))
+      for (const name of names) assert.ok(schools[school]?.majors[name],g.id+" "+name);
+    for (const [level,years] of Object.entries(g.yearsByLevel || {})) {
+      assert.ok(fields.level[1][level],g.id);
+      assert.ok(years.every(year=>fields.year[1][year]),g.id);
+    }
+    if (g.start) assert.ok(g.end && g.start<=g.end,g.id);
     if (g.end) assert.match(g.end, /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/);
   }
 });
@@ -269,4 +276,89 @@ test('空中大學區分學士和專科，宗教研修學院可選研究所', ()
   assert.ok(schoolOptions('master').u1R10);
   assert.ok(!schoolOptions('ba').u1R10);
   assert.equal(status('private',{school:'u0A01',level:'ba',year:'2',citizen:'yes'}),'no');
+});
+
+function award(id,profile={},at=today) {
+  return evaluate(profile,at).find(row=>row.id===id);
+}
+
+test('青領年齡邊界、排除身分與前版答案', () => {
+  const p={city:"新竹市",youth116:"under",youthExcluded:"no"};
+  assert.equal(status("youth",p),"match");
+  assert.equal(status("youth",{...p,youth116:"border"}),"maybe");
+  assert.equal(status("youth",{...p,youthExcluded:"yes"}),"no");
+  assert.equal(status("youth",{city:p.city,youth:"yes"}),"maybe");
+  assert.equal(status("youth",p,"2027-03-02 12:00"),"closed");
+  assert.match(award("study").period,/補件/);
+});
+
+test('校級和系所推薦途徑不套用其他學校的收件期限', () => {
+  const p={school:"u0022",level:"ba",major:"電機工程系"};
+  const relief=award("ntust-management-alumni",p);
+  assert.equal(relief.status,"maybe");
+  assert.ok(inScope(relief,"department",p.school,p.major));
+  assert.match(relief.missing.join(" "),/特殊個案/);
+  assert.equal(status(relief.id,{school:"u0003"}),"no");
+  const mech=award("dept-1052-94-1",{school:"u0003",major:"機械工程學系",level:"ba"},"2026-10-28 09:00");
+  assert.equal(mech.status,"maybe");
+  assert.equal(mech.end,"2026-10-31");
+  assert.ok(inScope(mech,"department","u0003","機械工程學系"));
+  assert.equal(status(mech.id,{school:"u1052"}),"closed");
+  assert.equal(status("uni0001-pol-yi",{school:"u0001",major:"外交學系",level:"ba"}),"no");
+  assert.equal(status("uni0001-pol-yi",{school:"u0001",major:"外交學系",level:"master"}),"maybe");
+});
+
+test('五專財金科二、三年級與日間、在職、延修限制', () => {
+  const p={school:"u0051",major:"財務金融科",level:"early"};
+  for (const year of ["2","3"]) {
+    const row=award("ntub-fin-chen",{...p,year});
+    assert.equal(row.status,"closed");
+    assert.deepEqual(row.fail,[]);
+    assert.match(row.docs.join(" "),/回饋義務同意書/);
+    assert.equal(status(row.id,{...p,year},"2026-10-29 18:00"),"maybe");
+  }
+  assert.ok(award("ntub-fin-chen",{...p,year:"first"}).fail.length);
+  const at="2026-11-20 16:59";
+  assert.equal(status("nchu-coop",{mode:"work"},at),"no");
+  assert.equal(status("nchu-coop",{year:"extra"},at),"no");
+  assert.equal(status("nchu-coop",{mode:"evening"},at),"maybe");
+  assert.equal(status("nchu-coop",{},"2026-11-20 17:00"),"closed");
+  for (const year of ["extra","5"]) assert.ok(award("nchu-socal",{year}).fail.length);
+  assert.equal(award("nchu-socal").end,"2026-08-14 17:00");
+  assert.deepEqual(award("nchu-lin",{year:"first",score:55}).fail,[]);
+  for (const id of ["merit","ind-aid","ind-award","tainan","nantou"])
+    assert.equal(status(id,{school:"u0A01",level:"ba"}),"no",id);
+  assert.match(award("ind-award",{year:"first",level:"ba"}).missing.join(" "),/二技/);
+});
+
+test('系所的分年級、續領與在職條件', () => {
+  const hsu=(major,year)=>status("tcu-hsu",{school:"u1027",level:"ba",major,year});
+  assert.equal(hsu("藥學系","3"),"maybe");
+  assert.equal(hsu("藥學系","4"),"no");
+  assert.equal(hsu("醫學系","5"),"maybe");
+  assert.equal(status("ntnu-phy-next",{level:"master",year:"first"}),"maybe");
+  assert.equal(status("ntnu-phy-next",{level:"master",year:"2"}),"no");
+  assert.equal(status("ntu-ento-li",{level:"ba",year:"first"}),"no");
+  assert.equal(status("ntu-ento-li",{level:"phd",year:"first"}),"maybe");
+  assert.equal(status("ntust-huang-che-wu",{level:"master",mode:"work"}),"no");
+  assert.equal(status("ncnu-cll",{level:"master",mode:"work"}),"no");
+  assert.equal(status("tw-u1002-1",{level:"ba",year:"extra"}),"no");
+  assert.equal(status("tw-u1292-2",{school:"u1292",level:"junior",year:"extra"},"2026-10-30 16:00"),"no");
+  assert.equal(status("tw-u1292-2",{school:"u0003",major:"護理學系",level:"ba"}),"closed");
+  assert.equal(status("cycu-env-env",{level:"ba",year:"2"}),"no");
+  assert.equal(status("cycu-env-hui",{level:"ba",year:"3",score:72}),"maybe");
+});
+
+test('主辦單位收件途徑、名額、幣別及上限', () => {
+  const rows=Object.fromEntries(evaluate({},today).map(row=>[row.id,row]));
+  for (const id of ["nccu-mba-taishan","nccu-mba-wu"]) {
+    assert.match(rows[id].note,/系所/);
+    assert.equal(status(id,{level:"ba"}),"no");
+  }
+  assert.match(rows["nccu-mba-wu"].docs.join(" "),/推薦函/);
+  const amounts={"nchu-lin":/15,000/,"nchu-paper":/SSCI.*75,000/,"ndhu-phys-chuanzhi":/最高 10,000.*每案 5,000/,
+    "niu-nr-forest":/8,000/,"nuu-ee-hsu":/最高 20,000/,"thu-bio-ma":/工讀/,
+    "thu-bio-new":/10,000/,"thu-bio-paul":/1,500 美元.*6,000 美元/,
+    "cycu-env-env":/15,000/,"cycu-env-hui":/25,000/};
+  for(const [id,pattern] of Object.entries(amounts)) assert.match(rows[id].amount,pattern,id);
 });

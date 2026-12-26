@@ -6,6 +6,7 @@ from deadlines import find_deadlines
 class DeadlineTests(unittest.TestCase):
     def test_explicit_deadlines(self):
         cases = [
+            ("請於115年11月13日（星期五）前，於家庭教育成果填報系統（將提供線上操作手冊說明），上傳申請計畫書", "2026-11-13", ""),
             ("報名期間：115年3月1日至3月20日止", "2026-03-20", ""),
             ("徵求期間：115年12月23日至116年3月5日", "2027-03-05", ""),
             ("申請期間：115/10/01～115/10/31", "2026-10-31", ""),
