@@ -1,0 +1,125 @@
+import unittest
+from copy import deepcopy
+from unittest.mock import Mock, patch
+
+from bs4 import BeautifulSoup
+
+from watch import compare, render
+from sources import allowed_url, news_rows, schedule
+
+
+URL = "https://www.edu.tw/scholarshipinfo/Default.aspx"
+FIRST = "2026-12-26 12:30"
+NEXT = "2026-12-26 13:30"
+
+
+class WatchTests(unittest.TestCase):
+    def setUp(self):
+        self.notice = {
+            "id": "test", "title": "測試獎學金", "url": URL, "published": "2026-12-24",
+            "body": "申請截止：116年1月8日下午5時",
+        }
+        self.base = compare({}, {"fund": [self.notice.copy()]}, FIRST)
+
+    def test_first_read_sets_baseline(self):
+        source = self.base["sources"]["fund"]
+        self.assertEqual(source["checked"], FIRST)
+        self.assertFalse(source["error"])
+        item = source["items"]["test"]
+        self.assertEqual(item["status"], "base")
+        self.assertEqual(item["deadlines"], [
+            {"date": "2027-01-08", "time": "17:00", "quote": self.notice["body"]},
+        ])
+
+    def test_new_and_unchanged(self):
+        added = dict(self.notice, id="second", title="第二筆測試獎學金")
+        state = compare(self.base, {"fund": [added, self.notice]}, NEXT)
+        items = state["sources"]["fund"]["items"]
+        self.assertEqual(items["second"]["status"], "new")
+        self.assertEqual(items["test"]["status"], "same")
+
+    def test_changed_deadline_replaces_old_date_and_keeps_evidence(self):
+        updated = dict(self.notice, body="申請截止：116年1月15日下午5時")
+        state = compare(self.base, {"fund": [updated]}, NEXT)
+        item = state["sources"]["fund"]["items"]["test"]
+        self.assertEqual(item["status"], "changed")
+        self.assertEqual(item["deadlines"], [
+            {"date": "2027-01-15", "time": "17:00", "quote": updated["body"]},
+        ])
+        self.assertIn("1月8日", item["diff"])
+        self.assertIn("1月15日", item["diff"])
+
+    def test_failed_read_keeps_last_success(self):
+        previous = deepcopy(self.base["sources"]["fund"]["items"])
+        state = compare(self.base, {"fund": "測試讀取失敗"}, NEXT)
+        source = state["sources"]["fund"]
+        self.assertIn("測試讀取失敗", source["error"])
+        self.assertEqual(source["checked"], FIRST)
+        self.assertEqual(source["items"], previous)
+
+    def test_missing_from_list_retains_notice(self):
+        other = dict(self.notice, id="other", title="另一筆測試獎學金")
+        state = compare(self.base, {"fund": [other]}, NEXT)
+        item = state["sources"]["fund"]["items"]["test"]
+        self.assertEqual(item["status"], "missing")
+        self.assertEqual(item["title"], self.notice["title"])
+        self.assertEqual(item["body"], self.notice["body"])
+
+    def test_untrusted_title_cannot_insert_html(self):
+        title = "測試獎學金<script>untrustedTitle()</script>"
+        state = compare({}, {"fund": [dict(self.notice, title=title)]}, FIRST)
+        page = render(state)
+        self.assertIn("測試獎學金", page)
+        self.assertNotIn("<script>untrustedTitle()</script>", page)
+
+    def test_source_urls(self):
+        self.assertTrue(allowed_url(URL))
+        for url in (
+            "https://www.edu.tw.example.org/",
+            "https://www.edu.tw@example.org/",
+            "https://user:pass@www.edu.tw/",
+            "https://www.edu.tw:8443/",
+            "https://www.edu.tw:invalid/",
+        ):
+            with self.subTest(url=url):
+                self.assertFalse(allowed_url(url))
+
+    def test_closed_at_noon_and_missing_time_are_distinct(self):
+        row = dict(self.notice, body="報名截止：115年12月26日中午12時。補件截止：115年12月26日")
+        state = compare({}, {"fund": [row]}, NEXT)
+        page = BeautifulSoup(render(state), "html.parser")
+        self.assertEqual(len(page.select(".deadline.past")), 1)
+        self.assertEqual(len(page.select(".deadline.soon")), 1)
+        self.assertIn("open", page.article["data-groups"])
+
+    def test_last_edit_survives_unmodified_refresh(self):
+        updated = dict(self.notice, body="申請截止：116年1月22日")
+        state = compare(self.base, {"fund": [updated]}, NEXT)
+        item = compare(state, {"fund": [updated]}, NEXT)["sources"]["fund"]["items"]["test"]
+        self.assertEqual(item["status"], "same")
+        self.assertIn("1月8日", item["diff"])
+
+    def test_both_fund_list_layouts(self):
+        root = BeautifulSoup("""
+        <dl><div><a href="News_Content.aspx?s=1">A</a><b>115-12-01</b></div></dl>
+        <li><div><b>115-12-02</b><a href="News_Content.aspx?s=2">B</a></div></li>
+        """, "html.parser")
+        detail = BeautifulSoup('<div id="ContentPlaceHolder1_divcontent">請查閱附件</div>', "html.parser")
+        with patch("sources.page", return_value=detail), patch("sources.sleep"):
+            result = list(news_rows(root, URL, "fund"))
+        self.assertEqual([row["published"] for row in result], ["2026-12-01", "2026-12-02"])
+
+    def test_pdf_schedule_excludes_dates_outside_submission_windows(self):
+        sheet = Mock()
+        sheet.extract_text.return_value = (
+            "重要事項日程表\n【報名】116 年 1 月 3 日起至\n116 年 2 月 1 日中午12:00截止\n"
+            "【補件】116年3月3日下午5時截止\n116年6月1日公布錄取名單")
+        with patch("sources.PdfReader", return_value=Mock(pages=[sheet])):
+            number, body = schedule(b"%PDF-1.7")
+        self.assertEqual(number, 1)
+        self.assertNotIn("錄取", body)
+        self.assertIn("【補件】", body)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>獎補助公告追蹤｜$checked</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#183932;font:16px/1.6 "Microsoft JhengHei","PingFang TC",sans-serif}
+header{background:#103c38;color:#fff;border-top:5px solid #efb966}
+.wrap,main{max-width:1060px;margin:auto;padding:0 28px}
+.wrap{padding-top:28px;padding-bottom:25px}.brand,.top,.tools,li,.section{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand,.stamps{color:#c4ded3;font-size:14px}.brand b{display:flex;align-items:center;gap:10px;letter-spacing:.13em;color:#f7cd86}
+h1{font-size:clamp(28px,5vw,40px);margin:18px 0 2px;letter-spacing:.04em;line-height:1.35}
+p{margin:0}.stamps{margin-top:6px}header details{margin-top:14px}
+summary{cursor:pointer;font-size:14px;font-weight:700;width:fit-content}header summary{color:#f8d498}
+ul{padding:0;margin:12px 0;font-size:14px}li{padding:5px 0;border-bottom:1px solid #345854}
+header a{color:#e4f5f1}header li span{color:#c4ded3}header details p{font-size:14px;line-height:1.85}
+main{padding-bottom:48px}.issue{border-left:4px solid #b95425;background:#ffeadc;padding:12px 16px;margin-top:15px;color:#7e3018}
+.tools{margin:24px 0 14px}button,input,select{font:inherit;color:inherit;border:1px solid #ccdad2;background:white;border-radius:9px;padding:10px 14px}
+input{flex:1;min-width:0}select{max-width:100%}button,select{cursor:pointer}button{font-size:14px;padding:7px 12px}button:hover{border-color:#116b58}
+button[aria-pressed=true]{background:#116354;color:#fff;border-color:#116354}button b{font-size:13px;margin-left:4px}
+nav{display:flex;flex-wrap:wrap;gap:7px}a{color:#086357;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+.section{margin:22px 0 12px;color:#4b665e;font-size:14px;flex-wrap:wrap}.section b{color:#143c32}
+article{background:white;border:1px solid #dbe3dd;border-radius:13px;margin-bottom:12px;padding:18px 22px;overflow-wrap:anywhere}
+.top{font-size:14px;color:#506760;align-items:baseline}.top a{font-weight:bold;white-space:nowrap}
+em{font-style:normal;background:#fae7bc;color:#633b08;font-weight:700;padding:3px 7px;margin-right:10px;border-radius:6px}
+h2{font-size:19px;line-height:1.55;margin:6px 0 12px}
+.deadline{display:grid;grid-template-columns:245px 1fr;align-items:baseline;gap:12px;padding:12px 14px;margin:6px 0 0;background:#edf6f0;border-radius:8px;font-size:14px;color:#284f40}
+.deadline b{font:700 16px/1.7 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.deadline span{margin-left:4px;white-space:nowrap}.deadline strong{padding-right:5px}
+.soon{background:#fff2d9;color:#703c0c}.past{background:#f3f4f5;color:#555f62}.check{font-size:14px;color:#765020}
+article details{margin-top:12px;border-top:1px solid #dbe3dd;padding-top:10px}article details p{font-size:14px;margin:6px 0;padding:7px 12px}
+.old{background:#fff0ee;color:#84352f}.add{background:#e9f7ed;color:#175440}
+#empty{text-align:center;padding:38px 0}footer{font-size:14px;color:#506760;margin-top:22px}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #cd8329;outline-offset:3px}
+@media(max-width:760px){.wrap,main{padding-left:16px;padding-right:16px}.tools{align-items:stretch;flex-direction:column;gap:8px}.deadline{grid-template-columns:1fr;gap:4px}.brand,li{flex-wrap:wrap;gap:4px}.brand{align-items:flex-start;flex-direction:column}article{padding:14px}.top{font-size:13px}h2{font-size:17px}}
+@media print{.tools,nav,button{display:none}article{break-inside:avoid}header,header *{background:white!important;color:#153d38!important}}
+</style>
+<header>
+ <div class="wrap">
+  <div class="brand"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 5 3 2 5-5"/></svg>個人公告追蹤</b><span>資料時間 $checked　臺灣時間</span></div>
+  <h1>獎學金與補助公告</h1>
+  <p class="stamps">$ok / $total 個來源更新成功　·　$note</p>
+  <details><summary>查看來源與追蹤範圍</summary>
+   <ul>$sources</ul>
+   <p>追蹤各清單首頁。青領計畫限系統公告、申請及配套。國科會比對列表摘要與徵求期間。留學獎學金只比對簡章日程表中的截止欄位，其他來源未解析附件內文。</p>
+   <p>另外查詢 <a target="_blank" rel="noopener noreferrer" href="https://www.edu.tw/helpdreams/Grants.aspx?n=11EFF33070D6DF4B&amp;sms=931FF851D2FB2128">圓夢助學網政府機關獎助學金 ↗</a>，這個入口未納入自動比對。</p>
+  </details>
+ </div>
+</header>
+<main>
+ $warn
+ <noscript>下方已列出所有公告。啟用 JavaScript 即可篩選。</noscript>
+ <div class="tools">
+  <input id="query" type="search" placeholder="搜尋標題、機關或期限原句" aria-label="搜尋標題、機關或期限原句">
+  <select id="source" aria-label="選擇公告來源"><option value="">全部來源</option>$options</select>
+ </div>
+ <nav aria-label="公告篩選">$filters</nav>
+ <div class="section"><b role="status" id="count">顯示 $count 則公告</b><span>以資料時間計算剩餘天數。校內期限可能更早，請核對適用對象。</span></div>
+ <section aria-label="公告列表">$records</section>
+ <div id="empty" hidden><p>沒有符合條件的公告</p><button id="reset">清除篩選</button></div>
+ <footer>非官方彙整。執行「更新公告.cmd」後再讀取本頁。公告離開首頁後保留最後紀錄，不代表已撤回。未列時刻的日期請向受理單位確認收件時間。</footer>
+</main>
+<script>
+const query=document.querySelector('#query'), source=document.querySelector('#source');
+const tabs=document.querySelectorAll('[data-tab]'), rows=document.querySelectorAll('article');
+let current='all';
+function filter(){
+ let n=0;
+ const word=query.value.trim().toLowerCase();
+ for(const row of rows){
+  row.hidden=!(row.dataset.groups.split(' ').includes(current) &&
+   (!source.value||source.value===row.dataset.source) && row.textContent.toLowerCase().includes(word));
+  if(!row.hidden)n++;
+ }
+ document.querySelector('#count').textContent='顯示 '+n+' / '+rows.length+' 則公告';
+ document.querySelector('#empty').hidden=n!==0;
+}
+for(const button of tabs)button.onclick=()=>{
+ current=button.dataset.tab;
+ for(const t of tabs)t.setAttribute('aria-pressed',String(t===button));
+ filter();
+};
+query.oninput=source.onchange=filter;
+document.querySelector('#reset').onclick=()=>{query.value=source.value='';tabs[0].click()};
+filter();
+</script>
+</html>

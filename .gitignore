@@ -1,0 +1,5 @@
+__pycache__/
+.venv/
+*.part
+state.json
+index.html
