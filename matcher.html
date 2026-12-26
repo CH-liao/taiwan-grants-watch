@@ -63,7 +63,10 @@ input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:3px 0}
 #jump{display:none}
 .results{min-width:0}
 .results .split{gap:10px;margin:2px 0 14px;flex-wrap:wrap}
-.results .split input{width:min(49%,280px)}
+.results .split input{width:min(58%,320px)}
+.sources{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:14px;color:var(--green);font-weight:600}
+.sources select{width:auto}.sources input{vertical-align:middle;margin:0 6px 2px 0}
+#coverage{margin:8px 0 12px}#moreGrants{width:100%;border:1px solid var(--rule);background:#fff;border-radius:10px;padding:12px}
 .tabs{gap:5px;flex-wrap:wrap;margin-bottom:10px}
 .tabs button,#notices nav button{font-size:14px;font-weight:600;padding:8px 10px;border-radius:8px;text-align:center}
 .tabs button:not([aria-pressed=true]):hover,#notices nav button:hover{background:#e6eee8}
@@ -137,10 +140,19 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
       <button id="jump">查看媒合結果 ↓</button>
     </aside>
     <section class="results" id="results" aria-labelledby="resultTitle">
-      <div class="split"><h2 tabindex="-1" id="resultTitle">媒合結果</h2><input id="search" type="search" autocomplete="off" placeholder="搜尋方案或機關" aria-label="搜尋方案或機關"></div>
+      <div class="split"><h2 tabindex="-1" id="resultTitle">媒合結果</h2><input id="search" type="search" autocomplete="off" placeholder="搜尋校名、系所或方案" aria-label="搜尋校名、系所或方案"></div>
+      <div class="sources">
+        <select id="scope" aria-label="方案來源" autocomplete="off">
+          <option value="all">全部來源</option><option value="school">校級獎助</option>
+          <option value="department">院系獎助</option><option value="public">政府與其他</option>
+        </select>
+        <label id="limitSchool" hidden><input id="mine" type="checkbox" checked autocomplete="off">隱藏其他校系</label>
+      </div>
+      <p class="sub" id="coverage"></p>
       <div class="tabs" id="filters" role="group" aria-label="媒合狀態"></div>
       <p id="summary" role="status"></p>
       <div id="cards"></div>
+      <button type="button" class="textBtn" id="moreGrants" hidden></button>
     </section>
   </div>
   <footer>非官方初篩工具　｜　資格規則核對於 2026/12/26。初步相符只代表通過列出的條件，仍須查閱當期簡章與校內期限。金額除特別標註外均為新臺幣。日期以臺灣時間顯示。
@@ -166,6 +178,7 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
   <div id="fallbacks"></div>
 </dialog>
 <script src="schools.js"></script>
+<script src="grants.js"></script>
 <script src="matching.js"></script>
 <script src="app.js"></script>
 </body>

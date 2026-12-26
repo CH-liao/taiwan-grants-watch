@@ -6,7 +6,7 @@
 
 ## 立即試用
 
-1. [直接使用線上版](https://ch-liao.github.io/taiwan-grants-watch/)。若要離線媒合，可[下載 ZIP](https://github.com/CH-liao/taiwan-grants-watch/archive/refs/heads/main.zip)，完整解壓縮後開啟 `matcher.html`，並保留同一目錄的 `schools.js`、`matching.js` 和 `app.js`。
+1. [直接使用線上版](https://ch-liao.github.io/taiwan-grants-watch/)。若要離線媒合，可[下載 ZIP](https://github.com/CH-liao/taiwan-grants-watch/archive/refs/heads/main.zip)，完整解壓縮後開啟 `matcher.html`，並保留同一目錄的 `schools.js`、`grants.js`、`matching.js` 和 `app.js`。
 2. 按「試填範例」載入虛構的臺中市私校大二學生。將上學期平均從 85 改為 79，觀察[臺中市勤學優秀學生獎學金](https://law.taichung.gov.tw/LawContent.aspx?id=GL000891)如何從「初步相符」變成「條件不符」，並顯示 80 分門檻。
 3. 填入自己的條件，不確定的欄位可留白。按「補填條件」跳到相關欄位，用「收藏」留下候選方案，展開「文件與注意事項」逐項勾選。
 4. 申請前開啟「官方原文」，核對本期資格、兼領限制及學校收件日。多項減免同時相符時，請先確認能否併領。
@@ -15,17 +15,23 @@
 
 程式逐條比對，分列「已符合」「未達條件」與「待確認」。遇到替代資格，只要有一條成立就採用。資料不足且仍有可能符合時保留為「待確認」。先列初步相符的方案，再列待確認、條件不符及已截止的方案。結果不代表錄取機率或正在受理。
 
-**目前收錄 14 項方案**，包含已截止的歷史梯次。資格規則於 2026-12-26 依各項官方資料整理，逐項網址與判斷條件可見 [matching.js](matching.js)。
+**目前收錄 266 項方案**，包括來自 51 所大專校院的 58 項校級獎助、196 項學院或系所獎助，以及 12 項政府與其他方案。統計包含已截止的歷史梯次、定期辦理的獎助與待確認是否續辦的辦法。校系選單比已收錄的獎助範圍廣，尚未涵蓋全臺所有校系。
+
+選校時可查看各校收錄數。選定學校後預設隱藏其他校系，仍保留政府方案。未選系所時會列出全校院系的方案。要跨校查詢，可取消「隱藏其他校系」後搜尋校名或關鍵字。收藏也會套用目前的篩選條件。
+
+例如選「學士班 → 東吳大學 → 歷史學系」，將方案來源切到「院系獎助」。填入上學期平均 75 分、操行 80 分，可看到[何江玉瑕紀念獎助學金](https://web-ch.scu.edu.tw/history/web_page/7675)的初篩結果。需要推薦、作品、特定證明或其他無法比對的條件會列為「待確認」。
+
+資料於 2026-12-26 整理。新增的 252 項校級和院系方案及校方原文見 [grants.js](grants.js)，原有方案與共用比對規則見 [matching.js](matching.js)。多項獎助可能同列於一份校方清單。收錄一項獎助只計一次，跨系適用不會重複計數。
 
 | 類別 | 收錄範圍 |
 | --- | --- |
 | 教育部 | [勵學獎學金](https://edu.law.moe.gov.tw/LawContent.aspx?id=GL002414)、[私校差額減免](https://www.edu.tw/helpdreams/cp.aspx?Create=1&n=12DCCAD47B49E27F)、[低收及中低收](https://edu.law.moe.gov.tw/LawContent.aspx?id=GL000545)、[特殊境遇家庭](https://edu.law.moe.gov.tw/LawContent.aspx?id=GL001194)、[身心障礙就學費用減免](https://edu.law.moe.gov.tw/LawContent.aspx?id=FL009158) |
 | 原民會 | [原住民學生獎學金與助學金](https://law.cip.gov.tw/LawContent.aspx?id=FL029068&media=print)分別比對 |
 | 地方政府 | [臺中市](https://law.taichung.gov.tw/LawContent.aspx?id=GL000891)、[臺南市](https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=FL061007&media=print)、[南投縣大專以上組](https://glrs.nantou.gov.tw/LawContent.aspx?id=GL000436&media=print) |
-| 校內 | 臺科大[電機系所陳朝旺先生獎學金](https://sa.ntust.edu.tw/Scholarship_doc/A106-02Method.pdf)、[115 學年度不利處境助學金](https://student.ntust.edu.tw/p/405-1053-82565,c8425.php?Lang=zh-tw) |
+| 校內舉例 | [東吳大學歷史學系](https://web-ch.scu.edu.tw/history/web_page/7675)、[中央大學校內獎學金](https://english.ncu.edu.tw/undergraduate/scholarships/)、臺科大[電機系所陳朝旺先生獎學金](https://sa.ntust.edu.tw/Scholarship_doc/A106-02Method.pdf)、[115 學年度不利處境助學金](https://student.ntust.edu.tw/p/405-1053-82565,c8425.php?Lang=zh-tw) |
 | 其他 | [116 年教育部留學獎學金](https://ws.moe.edu.tw/001/Upload/7/relfile/10012/108485/0f85cc5b-af23-487c-a423-0ba49a17be20.pdf#page=3)、[116 年青年生涯領航計畫](https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=51) |
 
-目前以高中職至研究所為範圍。依學校名錄比對公私立及校別，個別校系專屬規則目前涵蓋臺科大與該校電機系所。私立高中職的主管機關需另行核對。百分制成績不會自動換算 GPA。部分方案須另查資產、學歷、名額或校內審核條件，文件清單供準備時參考。
+目前以高中職至研究所為範圍。依學校名錄比對公私立、校碼與適用系所。私立高中職的主管機關需另行核對。百分制成績不會自動換算 GPA。部分方案須另查資產、學歷、名額或校內審核條件，文件清單供準備時參考。
 
 ### 如何選校系
 
@@ -40,7 +46,7 @@
 | [一般高級中等學校名錄](https://data.gov.tw/dataset/6089) | [high.csv](https://stats.moe.gov.tw/files/school/114/high.csv) |
 | [高級中等學校科別資料](https://data.gov.tw/dataset/9617) | [base2.csv](https://stats.moe.gov.tw/files/opendata/base2.csv) |
 
-此開放資料依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)進行公眾釋出，使用者於遵守條款各項規定之前提下，得利用之。維護者可將四份 CSV 置於同一目錄，手動執行 `python build_schools.py <CSV資料夾>` 重建 `schools.js`。不需上傳原始 CSV。更新公告不會修改校系資料。
+此開放資料依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)進行公眾釋出，使用者於遵守條款各項規定之前提下，得利用之。維護者可將四份 CSV 置於同一目錄，手動執行 `python build_schools.py <CSV資料夾>` 重建 `schools.js`。不需上傳原始 CSV。手動更新公告不會修改校系名錄或校系獎助。維護校系方案時請保留既有 ID 與文件順序，以免影響本機收藏和勾選紀錄，並逐筆核對原文、適用學制及校系。
 
 ### 隱私
 

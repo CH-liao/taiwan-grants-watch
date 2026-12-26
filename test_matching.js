@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { evaluate, validProfile, schoolOptions, majorOptions } = require('./matching.js');
+const { evaluate, validProfile, schoolOptions, majorOptions, inScope, fields } = require('./matching.js');
 
 const today = '2026-12-26 14:30';
 
@@ -24,6 +24,67 @@ test('空白資料不會判定符合，每個方案都有原文與文件說明',
       assert.ok(Array.isArray(row[field]), `${row.id} ${field}`);
     }
   }
+});
+
+test('校級與院系獎助逐筆對應校系名錄、學校官方來源與合法的表單選項', () => {
+  const schools = require('./schools.js');
+  const seen = new Set();
+  for (const g of require('./grants.js')) {
+    assert.match(g.id, /^[a-z0-9-]+$/);
+    assert.ok(schools[g.school], g.id);
+    const url = new URL(g.url);
+    assert.equal(url.protocol, 'https:');
+    assert.match(url.hostname, /\.edu\.tw$/);
+    const key = g.school + g.title;
+    assert.ok(!seen.has(key), key);
+    seen.add(key);
+    for (const key of ['amount','period','note']) assert.ok(g[key]?.trim(), g.id);
+    assert.equal(Boolean(g.department), Boolean(g.majors?.length), g.id);
+    for (const major of g.majors || []) {
+      assert.ok(schools[g.school].majors[major], g.id);
+      if (g.levels) assert.ok(g.levels.some(level => majorOptions(g.school,level)[major]), g.id);
+    }
+    for (const [key,values] of Object.entries({level:g.levels, year:g.years, incomeStatus:g.incomeStatus,
+      city:g.cities, mode:g.mode && [g.mode]})) {
+      for (const value of values || []) assert.ok(fields[key][1][value], g.id);
+    }
+    if (g.end) assert.match(g.end, /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/);
+  }
+});
+
+test('同校系的學業及操行門檻，其他學校與尚未選校的狀態', () => {
+  const p={school:'u1003',major:'歷史學系',level:'ba',score:75,conduct:80};
+  assert.equal(status('scu-h-ho',p),'match');
+  for (const change of [{score:74.9},{conduct:79.5},{school:'u0003'},{major:'法律學系'}])
+    assert.equal(status('scu-h-ho',{...p,...change}),'no');
+  for (const change of [{major:''},{school:'private'},{school:''},{score:''}])
+    assert.equal(status('scu-h-ho',{...p,...change}),'maybe');
+  assert.equal(status('scu-h-chen',{...p,score:88}),'maybe');
+});
+
+test('隱藏其他校系時仍保留校級與政府方案，未填系所時保留全校院系', () => {
+  const rows=evaluate({},today);
+  const has=(id,scope,school='u0022',major='電機工程系')=>
+    inScope(rows.find(row=>row.id===id),scope,school,major);
+  assert.ok(has('ee','department') && has('ntust','school') && has('private','all'));
+  assert.ok(has('ntust-ceecs-emi','department') && !has('ntust-me-emi-115-1','department'));
+  assert.ok(!has('scu-h-ho','all') && !has('ee','school') && !has('ntust','public'));
+  assert.ok(has('scu-h-ho','department','u1003','') && has('scu-h-ho','all',null));
+});
+
+test('獎助戶籍、學制、身分、分組年級與校內截止時間逐項判斷', () => {
+  const p={school:'u1002',major:'化學系',level:'ba'};
+  assert.equal(status('fju-ch-he',{...p,city:'花蓮縣'}),'match');
+  assert.equal(status('fju-ch-he',{...p,city:'臺北市'}),'no');
+  assert.equal(status('tmu-feng',{incomeStatus:'none'}),'no');
+  assert.equal(status('tmu-feng',{citizen:'no'}),'no');
+  assert.equal(status('tmu-feng',{level:'master'}),'no');
+  assert.equal(status('cycu-che-yin',{level:'ba',year:'later'}),'no');
+  assert.equal(status('cycu-che-yin',{level:'master',year:'later'}),'maybe');
+  assert.equal(status('ntust-me-emi-115-1',{},'2027-01-15 16:59'),'maybe');
+  assert.equal(status('ntust-me-emi-115-1',{},'2027-01-15 17:00'),'closed');
+  assert.equal(status('ntust-ct-emi-115-1',{},'2027-01-15 17:00'),'maybe');
+  assert.equal(status('ntust-ct-emi-115-1',{},'2027-01-16 00:00'),'closed');
 });
 
 test('私校學雜費減免區分公私立及未知國籍', () => {

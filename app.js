@@ -13,6 +13,10 @@ const profile = $("profile");
 const alerts = Object.fromEntries(Array.from(document.querySelectorAll("[data-review]"),el=>[el.dataset.review,el.textContent]));
 const demo = {level:"ba", year:"2", school:"private", city:"臺中市", resident:"yes", score:"85", conduct:"82", passed:"yes", incomeStatus:"low", citizen:"yes", mode:"day", otherAward:"no", funded:"no"};
 let filterBy="all";
+const catalog=evaluate({},taipeiNow());
+const campuses=new Set(catalog.map(row=>row.school).filter(Boolean));
+const batchSize=12;
+let limit=batchSize;
 
 function create(tag,text,cls) {
   const n=document.createElement(tag);
@@ -55,7 +59,10 @@ function choose(key) {
   });
   function select(id) {
     const previous=$("f-major").value;
-    if(pickingSchool) updateChoices(id,school && school!==id?"":previous);
+    if(pickingSchool) {
+      updateChoices(id,school && school!==id?"":previous);
+      $("mine").checked=true;
+    }
     else updateChoices(school,id);
     dialog.close();
     render(); persist();
@@ -79,7 +86,9 @@ function choose(key) {
     function more() {
       for(const row of matches.slice(start,start+60)) {
         const button=action(row.name,"",()=>select(row.id));
-        if(row.city) button.append(create("small",row.city));
+        const count=catalog.filter(g=>pickingSchool?g.school===row.id:g.school===school && g.majors?.includes(row.id)).length;
+        const detail=[row.city,count?"收錄 "+count+" 項":""].filter(Boolean).join(" · ");
+        if(detail) button.append(create("small",detail));
         button.setAttribute("aria-pressed",String(row.id===$("f-"+key).value));
         list.append(button);
       }
@@ -230,7 +239,7 @@ function card(row){
   const save=action(saved.has(row.id)?"★ 已收藏":"☆ 收藏","saved",()=>{
     if(saved.has(row.id)) saved.delete(row.id); else saved.add(row.id);
     persist();
-    render();
+    render(true);
     const next=$(box.id)?.querySelector(".saved")||$("resultTitle");
     next.focus({preventScroll:true});
   });
@@ -274,17 +283,34 @@ function card(row){
   box.append(foot,more);
   return box;
 }
-function render(){
+function render(keepLimit=false){
+  if(!keepLimit) limit=batchSize;
   const data=profileData(), now=taipeiNow();
   const invalid=profile.querySelector(":invalid");
   $("invalid").hidden=!invalid;
   $("invalid").textContent=invalid?"成績請填 0 到 100。無效欄位將視為未填。":"";
   const normalize=text=>text.toLowerCase().replaceAll("台","臺");
   const text=normalize($("search").value.trim());
+  const school=directory[data.school];
+  $("limitSchool").hidden=!school;
+  const mine=school && $("mine").checked;
+  const countFor=scope=>catalog.filter(row=>inScope(row,scope,data.school,data.major)).length;
+  $("coverage").textContent=school
+    ? school.name+" · "+(campuses.has(data.school)
+      ? "校級 "+countFor("school")+" 項 · "+(data.major?"所選系所":"全校院系")+" "+countFor("department")+" 項"
+      : "尚未收錄這所學校的獎助，仍可查政府方案。")
+    : "已收錄 "+campuses.size+" 校 · 校級 "+countFor("school")+" 項 · 院系 "+countFor("department")+" 項。選校後可隱藏其他校系。";
+  const scope=$("scope").value;
   const rows=evaluate(data,now,alerts).filter(row=>
-    normalize([row.title,row.agency,row.amount,row.note,...row.pass,...row.fail,...row.missing].join(" ")).includes(text));
+    inScope(row,scope,mine?data.school:null,data.major) &&
+    (!text || normalize([row.title,row.agency,row.amount,row.note,...row.pass,...row.fail,...row.missing].join(" ")).includes(text)));
   const rank={match:0, maybe:1, no:2, closed:3};
-  rows.sort((a,b)=>rank[a.status]-rank[b.status] || b.pass.length-a.pass.length || a.missing.length-b.missing.length ||
+  function priority(row){
+    if(!row.school) return 1;
+    if(row.school!==data.school) return 0;
+    return row.majors?.includes(data.major)?3:2;
+  }
+  rows.sort((a,b)=>rank[a.status]-rank[b.status] || priority(b)-priority(a) || b.pass.length-a.pass.length || a.missing.length-b.missing.length ||
     (a.end||"z").localeCompare(b.end||"z"));
   const inTab=(r,key)=>key==="all"||(key==="saved"?saved.has(r.id):key===r.status);
   for(const btn of $("filters").children){
@@ -295,16 +321,25 @@ function render(){
   const count=Object.keys(data).length;
   $("summary").textContent=(count?"已填 "+count+" 項條件":"可先試填範例，或自行輸入條件")+"　·　顯示 "+shown.length+" 項　·　初篩不保證錄取或正在收件";
   const list=$("cards");
-  list.replaceChildren(...shown.map(card));
+  list.replaceChildren(...shown.slice(0,limit).map(card));
+  const more=$("moreGrants");
+  more.hidden=shown.length<=limit;
+  more.textContent="顯示更多方案（還有 "+Math.max(0,shown.length-limit)+" 項）";
+  more.onclick=()=>{
+    const first=limit;
+    limit+=batchSize;
+    render(true);
+    list.children[first].querySelector(".saved").focus({preventScroll:true});
+  };
   if(!shown.length){
     const empty=create("div",undefined,"empty");
-    empty.append(create("strong",filterBy==="saved"&&!text?"尚未收藏方案":"目前沒有符合篩選的方案"),
-      create("p","可查看全部方案與尚待確認的條件。"),action("顯示全部","",()=>{resetFilter();$("resultTitle").focus()}));
+    empty.append(create("strong",filterBy==="saved"&&!saved.size?"尚未收藏方案":"目前沒有符合篩選的方案"),
+      create("p","可取消篩選，查看所有學校和政府方案。"),action("顯示全部","",()=>{resetFilter(false);$("resultTitle").focus()}));
     list.append(empty);
   }
 }
-function resetFilter(){
-  filterBy="all"; $("search").value=""; render();
+function resetFilter(mine=true){
+  filterBy="all"; $("search").value=""; $("scope").value="all"; $("mine").checked=mine; render();
 }
 function switchTab(board){
   $("matches").hidden=board;
@@ -320,7 +355,9 @@ for(const [key,label] of Object.entries(statusNames)){
 }
 $("toMatch").onclick=()=>switchTab(false);
 $("toNotices").onclick=()=>switchTab(true);
-$("search").oninput=render;
+$("search").oninput=()=>render();
+$("scope").onchange=()=>render();
+$("mine").onchange=()=>render();
 $("remember").onchange=e=>e.target.checked?persist():forget();
 $("jump").onclick=()=>{ $("resultTitle").focus(); $("results").scrollIntoView() };
 $("clear").onclick=()=>{

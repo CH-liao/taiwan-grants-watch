@@ -1,6 +1,7 @@
 "use strict";
 
 const directory = typeof module==="undefined" ? schools : require("./schools.js");
+const grants = typeof module==="undefined" ? campusGrants : require("./grants.js");
 const levelCodes = {ba:"b",master:"m",phd:"d",junior:"j",early:"e",high:"h"};
 const schoolTypes = {national:"其他國立學校",private:"私立學校",local:"直轄市或縣市立學校"};
 const schoolLists = new Map();
@@ -81,6 +82,13 @@ function validProfile(raw) {
   return profile;
 }
 
+function inScope(row,scope,school,major) {
+  const source=row.department?"department":row.school?"school":"public";
+  if (scope!=="all" && scope!==source) return false;
+  if (!row.school || !directory[school]) return true;
+  return row.school===school && (!row.majors || !major || row.majors.includes(major));
+}
+
 function evaluate(raw, now, updates={}) {
   const p=validProfile(raw);
   // Unknown is distinct from a negative answer, including inside alternative routes.
@@ -113,8 +121,12 @@ function evaluate(raw, now, updates={}) {
   const regular=check("mode","日間或進修學制，非在職專班",is("mode","day","evening"));
   const nativeScore=n=>firstTerm ? check(null,"新生須另核對高三上下學期成績",null) : grade(n);
   const behavior=check("conduct","上學期操行至少 80 分",atLeast("conduct",80));
-  const ntust=check("school","臺科大在學",is("school","u0022"));
-  const ee=check("major","電機工程系所",p.major ? /^電機工程系($|碩士班|博士班|_)/.test(p.major) : null);
+  const enrolled=id=>check("school",directory[id].name+"在學",
+    id!=="u0022" && p.school===directory[id].type ? null : is("school",id));
+  const ntust=enrolled("u0022");
+  const eeMajors=Object.keys(directory.u0022.majors).filter(name=>/^電機工程系($|碩士班|博士班|_)/.test(name));
+  const majorCheck=(name,majors)=>check("major",name,is("major",...majors));
+  const ee=majorCheck("電機工程系所",eeMajors);
   const native=check("indigenous","具原住民身分");
   const cip="https://law.cip.gov.tw/LawContent.aspx?id=FL029068&media=print";
   const cipDocs=["線上填表後列印、簽名或蓋章","含班排及班級人數的上學期成績單，新生依簡章備高中成績","查驗不到身分時補戶籍或低收、中低收入戶證明"];
@@ -201,6 +213,7 @@ function evaluate(raw, now, updates={}) {
     },
     {
       id:"ee",title:"電機系所陳朝旺先生獎學金",agency:"臺科大",amount:"每名 20,000 元",
+      school:"u0022",department:"電機工程系所",majors:eeMajors,
       url:"https://sa.ntust.edu.tw/Scholarship_doc/A106-02Method.pdf",
       rules:[ntust,ee,campus,check("mode","一般生",is("mode","day")),grade(70),behavior],
       period:"每學期查學務處公告，當期名額待核對",docs:["申請書及自傳","前一學期成績單","依組別附清寒或競賽等證明"],
@@ -208,6 +221,7 @@ function evaluate(raw, now, updates={}) {
     },
     {
       id:"ntust",title:"115 學年度不利處境助學金",agency:"臺科大",amount:"依學制與所得級距核定",
+      school:"u0022",
       url:"https://student.ntust.edu.tw/p/405-1053-82565,c8425.php?Lang=zh-tw",
       rules:[ntust,check("level","學士或碩博士",is("level","ba","master","phd")),citizen,registered,ordinary,...(is("level","master","phd")?[regular]:[]),...(is("level","ba","master")?[check("year","大學及碩士限四年內",is("year","first","later","2","3","4"))]:[]),check("income","年所得符合學制門檻",is("level","ba")?is("income","a","b","c"):is("level","master","phd")?is("income","a","b"):null)],
       period:"本期 2026/09/01–10/08，郵寄看郵戳",end:"2026-10-08",
@@ -233,6 +247,25 @@ function evaluate(raw, now, updates={}) {
     }
   ];
 
+  const oneOf=(key,values)=>check(key,values.map(v=>fields[key][1][v]).join("或"),is(key,...values));
+  for (const g of grants) {
+    const school=directory[g.school];
+    const rules=[enrolled(g.school),g.levels?oneOf("level",g.levels):campus];
+    if (g.majors) rules.push(majorCheck(g.department,g.majors));
+    if (g.years) rules.push(oneOf("year",g.years));
+    if (g.yearsByLevel) {
+      const years=g.yearsByLevel[p.level];
+      rules.push(years?oneOf("year",years):check("level","大四或碩一",null));
+    }
+    if (g.mode) rules.push(oneOf("mode",[g.mode]));
+    if (g.incomeStatus) rules.push(oneOf("incomeStatus",g.incomeStatus));
+    if (g.cities) rules.push(check("city","設籍"+g.cities.join("或"),is("city",...g.cities)));
+    if (g.citizen) rules.push(citizen);
+    if (g.minScore) rules.push(grade(g.minScore));
+    if (g.minConduct) rules.push(check("conduct","上學期操行至少 "+g.minConduct+" 分",atLeast("conduct",g.minConduct)));
+    if (g.manual) rules.push(check(null,g.manual,null));
+    programs.push({...g,agency:school.name+" · "+(g.department||"校級"),rules});
+  }
   return programs.map(item=>{
     const {rules,...row}=item;
     const pass=[], missing=[], fail=[], needs=[];
@@ -252,4 +285,4 @@ function evaluate(raw, now, updates={}) {
   });
 }
 
-if(typeof module!=="undefined") module.exports={evaluate,fields,validProfile,schoolOptions,majorOptions};
+if(typeof module!=="undefined") module.exports={evaluate,fields,validProfile,schoolOptions,majorOptions,inScope};

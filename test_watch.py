@@ -82,7 +82,8 @@ class WatchTests(unittest.TestCase):
         policy = page.find("meta", attrs={"http-equiv": "Content-Security-Policy"})["content"]
         allowed = policy.split("script-src ", 1)[1].split(";")[0].split()
         scripts = page.find_all("script")
-        self.assertEqual(len(scripts), 4)
+        self.assertEqual(len(scripts), 5)
+        self.assertIn("const campusGrants =", scripts[2].string)
         self.assertIn("const schools =", scripts[1].string)
         self.assertIn("國立臺灣科技大學", scripts[1].string)
         self.assertCountEqual(allowed, [
