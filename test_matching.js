@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { evaluate, validProfile, schoolOptions, majorOptions, inScope, fields } = require('./matching.js');
+const { evaluate, validProfile, schoolOptions, majorOptions, majorAliases, inScope, fields } = require('./matching.js');
 
 const today = '2026-12-26 14:30';
 
@@ -398,4 +398,49 @@ test('聯大及南應大失效連結改列歷年資料、系辦或同名公告�
     assert.ok(links.some(([label,url])=>label.includes(award)&&label.includes(reason)&&url.endsWith(path)));
   }
   assert.ok(!links.some(([,url])=>/arch\.nuu\.edu\.tw\/p\/412-1085-532[67]\.|admissions\.tut\.edu\.tw\/p\/404-1084-46144\./.test(url)));
+});
+
+test('學程和系科依學制顯示，歷年班別保留異動提示', () => {
+  const schools = require('./schools.js');
+  const examples = [
+    ['u0001','人工智慧應用學士學位學程','ba'],
+    ['u0002','先進光源科技碩士學位學程','master'],
+    ['u0002','永續經營與氣候政策研究所','master'],
+    ['u0002','永續科技碩士學位學程','master'],
+    ['u1027','觀光餐旅科','early'],
+    ['u1027','觀光餐旅科','junior'],
+    ['u1027','觀光餐旅系','master'],
+    ['u1056','營建與空間設計系','master'],
+    ['u1065','烘焙管理系','ba'],
+    ['u0053','跨域互動設計學士學位學程','ba'],
+  ];
+  for (const [school,major,level] of examples) {
+    assert.equal(majorOptions(school,level)[major],major);
+    assert.equal(validProfile({school,major,level}).major,major);
+  }
+  assert.ok(!majorOptions('u1027','ba')['觀光餐旅科']);
+  assert.ok(!majorOptions('u1056','ba')['營建與空間設計系']);
+  assert.ok(!majorOptions('u0002','ba')['永續科技碩士學位學程']);
+  assert.match(schools.u0002.notes['先進光源科技博士學位學程'],/裁撤/);
+  assert.doesNotMatch(schools.u0002.notes['先進光源科技碩士學位學程'],/裁撤/);
+  assert.equal(majorOptions('u0005','ba')['統計學系'],'統計學系');
+  assert.equal(majorOptions('u0005','ba')['統計與資料科學學系'],'統計與資料科學學系');
+});
+
+test('系組別名限定學校和學制，沿用原系所的選項值', () => {
+  assert.deepEqual(majorAliases('u0022','高階科技研發碩士在職學位學程','master'),['高階科技研發碩士學位學程']);
+  assert.ok(majorAliases('u0022','設計系','ba').includes('設計系工業設計組'));
+  assert.deepEqual(majorAliases('u0003','設計系','ba'),[]);
+  assert.ok(majorAliases('u0003','農業經濟學系','ba').includes('農業經濟學系A組'));
+  assert.deepEqual(majorAliases('u0003','農業經濟學系','master'),[]);
+  assert.ok(!majorOptions('u0022','ba')['設計系工業設計組']);
+  for (const [id, school] of Object.entries(require('./schools.js'))) {
+    for (const [name,aliases] of Object.entries(school.aliases || {})) {
+      assert.ok(school.majors[name],id+name);
+      for (const [alias,codes] of Object.entries(aliases)) {
+        assert.ok(alias !== name && codes && [...codes].every(code=>school.majors[name].includes(code)),id+alias);
+      }
+    }
+    for (const key of Object.keys(school.notes || {})) assert.ok(school.majors[key],id+key);
+  }
 });

@@ -202,6 +202,7 @@ def render(state):
     base = Path(__file__).parent
     template = (base / "view.html").read_text(encoding="utf-8")
     board = Template(template).substitute(
+        stamp_label="最後更新" if len(sources) > len(errors) else "最後檢查",
         checked=h(now), count=len(items), ok=len(sources)-len(errors), total=len(sources),
         note=note, warn=warn, reviews="".join(reviews), sources="".join(sources), options="".join(options), filters=chips,
         records="".join(item for _, item in sorted(items, key=lambda x: x[0])))

@@ -1,4 +1,4 @@
-"""Build the offline 114 school selector from six Ministry of Education CSVs (see README)."""
+"""Build the school selector from MOE data and reviewed department updates (see README)."""
 import csv
 import json
 from pathlib import Path
@@ -70,15 +70,39 @@ def supplement(folder):
     return result
 
 
+def extend_majors(schools):
+    """Keep existing choice IDs when the official directory uses another spelling or grouping."""
+    with Path(__file__).with_name("major_updates.csv").open(encoding="utf-8-sig", newline="") as f:
+        for line, row in enumerate(csv.DictReader(f), 2):
+            school = schools["u" + row["校碼"]]
+            name, levels = row["選單名稱"], row["新增學制"]
+            alias, note = row["搜尋別名"], row["異動提示"]
+            majors = school["majors"]
+            if (not name or not row["依據"] or set(levels) - set("bdmej")
+                    or (not levels and name not in majors) or not (alias or note or levels)):
+                raise ValueError(f"請核對 major_updates.csv 第 {line} 行")
+            if levels:
+                majors[name] = "".join(sorted(set(majors.get(name, "") + levels)))
+            if alias:
+                scope = row["別名學制"]
+                if not scope or not set(scope) <= set(majors[name]):
+                    raise ValueError(f"別名學制不符，請核對第 {line} 行")
+                school.setdefault("aliases", {}).setdefault(name, {})[alias] = scope
+            if note:
+                notes = school.setdefault("notes", {})
+                notes[name] = "、".join(filter(None, (notes.get(name), note)))
+
+
 def build(folder):
     schools = catalogue(folder, "u", "u1_new.csv", "students.csv", 4)
     schools.update(supplement(folder))
+    extend_majors(schools)
     schools.update(catalogue(folder, "h", "high.csv", "base2.csv", 6))
     if schools["u0022"]["name"] != "國立臺灣科技大學":
         raise ValueError("請先核對臺科大比對規則")
     lines = [f'  "{key}":' + json.dumps(entry, ensure_ascii=False, separators=(",", ":"))
              for key, entry in schools.items()]
-    script = ("// 教育部 114 學年度校系資料，依政府資料開放授權條款第 1 版整理。來源見 README.md\n"
+    script = ("// 教育部 114 學年度名錄及 115 學年度校系異動。資料來源和使用條款見 README.md\n"
               "const schools = {\n" + ",\n".join(lines) + "\n};\n"
               'if (typeof module !== "undefined") module.exports = schools;\n')
     path = Path(__file__).with_name("schools.js")

@@ -74,6 +74,21 @@ class WatchTests(unittest.TestCase):
         self.assertIn("測試獎學金", page)
         self.assertNotIn("<script>untrustedTitle()</script>", page)
 
+    def test_matcher_date_is_independent_of_notice_check_time(self):
+        updated = compare(self.base, {"fund": [self.notice]}, "2027-01-03 09:15")
+        page = BeautifulSoup(render(updated), "html.parser")
+        edition = page.select_one("#matches .intro .updated time")
+        self.assertEqual(edition.text, edition["datetime"].replace("-", "/"))
+        stamp = page.select_one("#notices .updated")
+        self.assertEqual(stamp.span.text, "最後更新")
+        self.assertEqual(stamp.time.text, updated["time"])
+        self.assertEqual(stamp.time["datetime"], "2027-01-03 09:15+08:00")
+        failed = compare(updated, {"fund": "無法連線"}, "2027-01-04 10:00")
+        report = BeautifulSoup(render(failed), "html.parser")
+        self.assertEqual(report.select_one("#notices .updated span").text, "最後檢查")
+        self.assertEqual(report.select_one("#matches .updated time").text, edition.text)
+        self.assertIn(updated["time"], report.select_one("#notices .issue").text)
+
     def test_offline_scripts_match_policy(self):
         title = "<ScRiPt>unexpected()</ScRiPt>"
         state = compare({}, {"fund": [dict(self.notice, title=title)]}, FIRST)

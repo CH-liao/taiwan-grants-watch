@@ -69,6 +69,9 @@ function updateChoices(school,major) {
   if(major && !Object.hasOwn(majors,major)) major="";
   showChoice("school",school,names[school]);
   showChoice("major",major,major && majors[major]);
+  const notice=directory[school]?.notes?.[major];
+  $("majorHint").textContent=notice ? notice+"。資格請依原簡章及入學年度確認。"
+    : "選校後可用系名、學程或招生分組搜尋。";
 }
 function choose(key) {
   const dialog=$("picker"), input=$("pickerQuery"), list=$("pickerList");
@@ -76,11 +79,12 @@ function choose(key) {
   const pickingSchool=key==="school";
   const choices=pickingSchool?schoolOptions(level):majorOptions(school,level);
   const fallback=pickingSchool?schoolTypes:{other:choices.other};
-  const normalize=text=>text.toLowerCase().replaceAll("台","臺").replace(/\s/g,"");
+  const normalize=text=>text.normalize("NFKC").toLowerCase().replaceAll("台","臺").replace(/\s/g,"");
   const rows=Object.keys(choices).filter(id=>!Object.hasOwn(fallback,id)).map(id=>{
     const item=pickingSchool?directory[id]:null;
     const name=item?item.name:choices[id];
-    return {id,name,city:item?.city,search:normalize(name)};
+    const aliases=pickingSchool?[]:majorAliases(school,id,level);
+    return {id,name,city:item?.city,search:normalize(name),aliases:aliases.map(normalize)};
   });
   function select(id) {
     const previous=$("f-major").value;
@@ -94,16 +98,17 @@ function choose(key) {
   }
   function filter() {
     const q=normalize(input.value);
-    const exact=[], short=[];
+    const exact=[], related=[], short=[];
     for(const row of rows) {
       if(row.search.includes(q) || row.city?.includes(q)) exact.push(row);
+      else if(row.aliases.some(a=>a.includes(q))) related.push(row);
       else if(q.length>=2 && q.length<=5) {
         let i=0;
         for(const c of row.search) if(c===q[i]) i++;
         if(i===q.length) short.push(row);
       }
     }
-    const matches=exact.concat(short);
+    const matches=exact.concat(related,short);
     $("pickerCount").textContent=(level?fields.level[1][level]:"全部學制")+" · "+matches.length+(pickingSchool?" 所學校":" 個系所／科別");
     list.replaceChildren();
     list.scrollTop=0;
@@ -114,7 +119,9 @@ function choose(key) {
         const count=catalog.filter(g=>pickingSchool
           ? g.school && inScope(g,"all",row.id)
           : school && directory[school] && inScope(g,"department",school,row.id)).length;
-        const detail=[row.city,count?"收錄 "+count+" 項":""].filter(Boolean).join(" · ");
+        const note=pickingSchool?"":directory[school]?.notes?.[row.id];
+        const alias=q && !row.search.includes(q) && row.aliases.some(a=>a.includes(q));
+        const detail=[row.city,note || (alias?"系組名稱相符":""),count?"收錄 "+count+" 項":""].filter(Boolean).join(" · ");
         if(detail) button.append(create("small",detail));
         button.setAttribute("aria-pressed",String(row.id===$("f-"+key).value));
         list.append(button);
@@ -161,7 +168,13 @@ function setupForm() {
         button.setAttribute("aria-haspopup","dialog");
         label.append(button);
         inputs.append(label);
-        if(key==="major") inputs.append(create("p","依 114 學年度名錄。選校後只列該校系所。","schoolHint"));
+        if(key==="major"){
+          const hint=create("p","","schoolHint");
+          hint.id="majorHint";
+          hint.setAttribute("aria-live","polite");
+          button.setAttribute("aria-describedby",hint.id);
+          inputs.append(hint);
+        }
         continue;
       }
       const label=create("label",caption,caption.length>7||["income","disability","eligible","plan"].includes(key)?"wide":"");

@@ -23,6 +23,11 @@ header{border-bottom:1px solid var(--rule)}.wrap,main{max-width:1220px;margin:au
 .header nav{display:flex;gap:32px}.header button{font-size:15px;font-weight:bold;color:var(--mid);padding:19px 0 17px;border-bottom:3px solid transparent}
 .header button[aria-pressed=true]{color:var(--ink);border-color:var(--gold)}
 .intro{border-bottom:2px solid var(--ink);margin-bottom:26px;min-height:145px}
+.intro>div{padding:16px 0}
+.updated{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:6px;line-height:1.35;font-size:14px;font-weight:700}
+.updated span{background:#a03720;color:white;letter-spacing:.08em;padding:3px 8px}
+.updated time{font-size:18px;color:#a03720;font-variant-numeric:tabular-nums;white-space:nowrap}
+.updated small{font-size:13px;font-weight:400;color:var(--mid)}
 .intro h1{font:900 clamp(30px,3.7vw,45px)/1.35 var(--serif);letter-spacing:.06em}
 .intro p,.help,.sub,.section,.stamps,.top{font-size:14px;color:var(--mid)}
 .intro p{margin-top:10px;letter-spacing:.04em}
@@ -52,7 +57,7 @@ aside{border-right:1px solid var(--rule);padding-right:26px}aside h2,.results h2
 #pickerList button+button{border-top:1px solid #edf3ef}
 #pickerList button:hover,#pickerList button[aria-pressed=true]{background:var(--muted);color:var(--green)}
 #pickerList button:focus-visible{outline-offset:-3px}
-#pickerList small{flex:none;color:var(--mid);font-size:13px}
+#pickerList small{flex:none;max-width:46%;overflow-wrap:anywhere;color:var(--mid);font-size:13px}
 #pickerList p{padding:20px 6px}#fallbacks{display:flex;gap:8px;flex-wrap:wrap}
 #fallbacks button{color:var(--green);background:var(--muted);padding:6px 10px;border-radius:7px;font-size:14px}
 input:invalid{border-color:#ac3a24;background:#fff4f1}
@@ -121,7 +126,7 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
 @media(max-width:980px){.wrap,main{padding:0 24px}.layout{grid-template-columns:264px minmax(0,1fr);gap:22px}aside{padding-right:20px}.campus{width:47%}.intro{min-height:128px}.tabs{column-gap:14px}.titleRow{display:block}.money{max-width:none;text-align:left;margin-top:4px}}
 @media(max-width:780px){
  .layout{display:block}aside{border-right:0;padding:0}.wrap,main{padding:0 17px}
- .intro{padding-top:22px;display:block;margin-bottom:20px}.intro h1{font-size:clamp(25px,6.7vw,33px)}
+ .intro>div{padding:0}.intro{padding-top:22px;display:block;margin-bottom:20px}.intro h1{font-size:clamp(25px,6.7vw,33px)}
  .intro p{margin-top:4px;font-size:13px}.intro p strong{font-size:16px}.campus{width:min(100%,425px);display:block;margin:0 auto -1px}
  .header nav{gap:17px}.header button{padding:15px 0 12px;font-size:14px}.logo{font-size:19px;gap:8px;letter-spacing:.03em}.logo svg{width:28px;height:28px}
  .results{margin-top:24px;scroll-margin:14px}.results .split{gap:12px}
@@ -145,7 +150,11 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
 <noscript>個人媒合需要 JavaScript，請開啟後重新整理。</noscript>
 <section id="matches">
   <div class="intro">
-    <div><h1>全臺獎助學金查詢</h1><p id="edition"></p></div>
+    <div>
+      <div class="updated"><span>最後更新</span> <time datetime="2026-12-26">2026/12/26</time></div>
+      <h1>全臺獎助學金查詢</h1>
+      <p id="edition"></p>
+    </div>
     <svg class="campus" viewBox="0 0 620 174" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="4"><path d="M0 4 4 0" stroke="currentColor" stroke-width=".85"/></pattern>
@@ -228,13 +237,16 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
       <button type="button" class="textBtn" id="moreGrants" hidden></button>
     </section>
   </div>
-  <footer>非官方初篩工具　｜　資料整理於 2026/12/26。初步相符只代表通過列出的條件，仍須查閱當期簡章與校內期限。金額除特別標註外均為新臺幣。日期以臺灣時間顯示。
+  <footer>非官方初篩工具　｜　初步相符只代表通過列出的條件，仍須查閱當期簡章與校內期限。金額除特別標註外均為新臺幣。日期以臺灣時間顯示。
     <p>校系選單及系所連結彙整自教育部 114 學年度 <a href="https://udb.moe.edu.tw/ulist/Resource" target="_blank" rel="noopener noreferrer">大專校院一覽表</a>、
       <a href="https://data.gov.tw/dataset/6091" target="_blank" rel="noopener noreferrer">大專校院名錄</a>、
       <a href="https://data.gov.tw/dataset/9622" target="_blank" rel="noopener noreferrer">大專院校各校科系別學生數</a>、
       <a href="https://data.gov.tw/dataset/6089" target="_blank" rel="noopener noreferrer">一般高級中等學校名錄</a>與
       <a href="https://data.gov.tw/dataset/9617" target="_blank" rel="noopener noreferrer">高級中等學校科別資料</a>。
-      此開放資料依<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a>釋出，遵守條款即可利用。</p>
+      另參照 115 學年度<a href="https://ws.moe.edu.tw/001/Upload/4/relfile/7840/102847/02c74e15-6c91-43ad-a38b-27c6bbb81c2e.ods" target="_blank" rel="noopener noreferrer">一般大學增設及調整核定表</a>、
+      <a href="https://www.uac.edu.tw/115data/115dept_upd.pdf" target="_blank" rel="noopener noreferrer">大學分發系組異動</a>與
+      <a href="https://www.jctv.ntut.edu.tw/downloads/115/union42/115_u42_student.pdf" target="_blank" rel="noopener noreferrer">四技二專招生名額</a>補充選項。歷年名稱保留供在校生查詢，招生請查各校簡章。
+      政府資料開放平臺的資料依<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a>釋出，遵守條款即可利用。</p>
   </footer>
 </section>
 <section id="notices" hidden>
