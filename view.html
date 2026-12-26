@@ -1,5 +1,5 @@
   <h1>獎學金與補助公告</h1>
-  <p class="stamps">資料時間 $checked（臺灣）　·　$ok / $total 個來源更新成功　·　$note</p>
+  <p class="stamps">手動更新於 $checked（臺灣時間）　·　$ok / $total 個來源更新成功　·　$note</p>
   <details><summary>查看來源與追蹤範圍</summary>
    <ul>$sources</ul>
    <p>追蹤各清單首頁。青領計畫限系統公告、申請及配套。國科會比對列表摘要與徵求期間。留學獎學金只比對簡章日程表中的截止欄位，其他來源未解析附件內文。</p>
@@ -13,10 +13,10 @@
   <select id="source" aria-label="選擇公告來源"><option value="">全部來源</option>$options</select>
  </div>
  <nav aria-label="公告篩選">$filters</nav>
- <div class="section"><b role="status" id="count">顯示 $count 則公告</b><span>以資料時間計算剩餘天數。校內期限可能更早，請核對適用對象。</span></div>
+ <div class="section"><b role="status" id="count">顯示 $count 則公告</b><span>剩餘天數以頁首更新時間計算。校內期限可能更早，請查官方原文。</span></div>
  <section aria-label="公告列表">$records</section>
  <div id="empty" hidden><p>沒有符合條件的公告</p><button id="reset">清除篩選</button></div>
- <footer>非官方彙整。執行「更新公告.cmd」後再讀取本頁。公告離開首頁後保留最後紀錄，不代表已撤回。未列時刻的日期請向受理單位確認收件時間。</footer>
+ <footer>非官方彙整，公告僅手動更新。公告離開首頁後保留最後紀錄，不代表已撤回。未列時刻的日期請向受理單位確認收件時間。</footer>
 <script>
 (()=>{
 const query=document.querySelector('#query'), source=document.querySelector('#source');

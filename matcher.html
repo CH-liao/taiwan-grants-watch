@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>獎助指南｜個人化獎學金媒合</title>
+<meta name="description" content="依學制、戶籍、成績與經濟條件比對臺灣獎學金與補助，查看資格、申請期限、文件清單和官方原文。免登入，個人條件只在瀏覽器內處理。">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -116,7 +117,7 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
       <button class="examples" id="example">試填範例 · 臺中市大二學生</button>
       <div id="invalid" role="alert" hidden></div>
       <form id="profile" autocomplete="off"></form>
-      <div class="privacy"><label><input id="remember" type="checkbox">記住條件、收藏與勾選進度</label><p id="privacyText" role="status">預設不儲存。共用裝置請勿勾選。</p></div>
+      <div class="privacy"><label><input id="remember" type="checkbox" autocomplete="off">記住條件、收藏與勾選進度</label><p id="privacyText" role="status">預設不儲存。共用裝置請勿勾選。</p><p>勾選後，資料會以未加密的形式保留在瀏覽器中，同一網域下的其他專案也可能讀取。</p></div>
       <button id="jump">查看媒合結果 ↓</button>
     </aside>
     <section class="results" id="results" aria-labelledby="resultTitle">

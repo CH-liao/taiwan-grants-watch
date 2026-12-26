@@ -1,10 +1,12 @@
 # 獎助指南｜個人化獎學金媒合
 
+**[開啟獎助指南](https://ch-liao.github.io/taiwan-grants-watch/)**　·　免安裝，手機及電腦皆可使用
+
 選填學制、年級、成績、戶籍和經濟條件，找出值得優先查看的臺灣獎學金及補助。每項結果列出符合與尚缺的條件、期限、文件清單和官方原文。不用帳號或 API 金鑰。**公告僅手動更新，沒有每日排程。**
 
 ## 立即試用
 
-1. [下載 ZIP](https://github.com/CH-liao/taiwan-grants-watch/archive/refs/heads/main.zip)，完整解壓縮，用瀏覽器開啟 `matcher.html`。保留同一目錄的 `app.js` 和 `matching.js`。只做媒合可離線使用，免安裝 Python。
+1. [直接使用線上版](https://ch-liao.github.io/taiwan-grants-watch/)。若要離線媒合，可[下載 ZIP](https://github.com/CH-liao/taiwan-grants-watch/archive/refs/heads/main.zip)，完整解壓縮後開啟 `matcher.html`，並保留同一目錄的 `app.js` 和 `matching.js`。
 2. 按「試填範例」載入虛構的臺中市私校大二學生。將上學期平均從 85 改為 79，觀察[臺中市勤學優秀學生獎學金](https://law.taichung.gov.tw/LawContent.aspx?id=GL000891)如何從「初步相符」變成「條件不符」，並顯示 80 分門檻。
 3. 填入自己的條件，不確定的欄位可留白。按「補填條件」跳到相關欄位，用「收藏」留下候選方案，展開「文件與注意事項」逐項勾選。
 4. 申請前開啟「官方原文」，核對本期資格、兼領限制及學校收件日。多項減免同時相符時，請先確認能否併領。
@@ -29,9 +31,11 @@
 
 條件只在瀏覽器內比對，預設不寫入儲存區。勾選「記住條件、收藏與勾選進度」才會寫入目前瀏覽器的 `localStorage`，資料未加密，請勿在共用電腦使用。取消勾選可刪除該頁儲存的資料，「全部清除」會一併清空畫面。不同檔案、瀏覽器或隱私模式可能無法共用或保留進度。Python 公告更新程式不讀取個人條件。
 
+線上版使用 `ch-liao.github.io` 的瀏覽器儲存區。[同源網頁](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy#cross-origin_data_storage_access)可能存取已儲存的資料。若條件敏感，建議維持預設的不儲存模式。
+
 ## 手動更新公告
 
-1. 先依下方指令安裝 Python 套件。Windows 使用者連網後雙擊 `更新公告.cmd`，完成後會開啟 `index.html`。這份單檔報表同時包含個人媒合和公告，可離線重開。
+1. 訪客可直接查看[線上版](https://ch-liao.github.io/taiwan-grants-watch/)的公告與資料時間。如要自行更新本機報表，先依下方指令安裝 Python 套件。Windows 使用者連網後雙擊 `更新公告.cmd`，完成後會開啟 `index.html`。這份單檔報表同時包含個人媒合和公告，可離線重開。
 2. 切換到「公告追蹤」，按「獎學金與青領」或篩選特定來源，再搜尋標題、機關或期限原句。篩選按鈕顯示全站統計，清單上方顯示實際符合的則數。
 3. 按「新增與修改」查看本次異動。綠色加號和紅色減號分別標示新、舊文字。下次更新後仍可在該則公告展開最近一次修改紀錄。
 
@@ -58,6 +62,12 @@
 
 [圓夢助學網政府機關獎助學金](https://www.edu.tw/helpdreams/Grants.aspx?n=11EFF33070D6DF4B&sms=931FF851D2FB2128) 另供手動查詢，未納入統計。
 
+## 手動發布到 GitHub Pages
+
+原始碼在 `main`，網站從 [`gh-pages` 分支](https://github.com/CH-liao/taiwan-grants-watch/tree/gh-pages)根目錄發布。沒有排程。更新本機報表或推送 `main` 都不會改動線上資料。
+
+維護者要發布新版時，先檢查本機 `index.html` 的公告時間、來源、異動文字與個資，再將該檔複製到另一份已簽出 `gh-pages` 的工作目錄。只提交 `index.html`，保留 `.nojekyll`，推送該分支後到 Pages 網址確認版本。請勿上傳 `state.json`。
+
 ## 從原始碼執行
 
 公告更新需要 Python 3.10 以上與兩個套件。在專案目錄執行下列指令，第二行會連網讀取公告並更新本機報表。
@@ -76,4 +86,4 @@ node --test test_matching.js
 
 公告更新只會向列出的官方網域及教育部附件網域發出 HTTPS 讀取請求。回傳碼 0 表示成功，1 表示有來源讀取失敗，2 表示本機處理未完成。避免同時啟動兩份更新。
 
-報表、公告紀錄與寫入中間檔已列入 `.gitignore`。如要發布原始碼，請用 Git 加入程式與測試檔，保留這些排除設定。原始資料權利歸各公告單位所有。
+原始碼分支的 `.gitignore` 已排除本機報表、公告紀錄與寫入中間檔。原始資料權利歸各公告單位所有。
