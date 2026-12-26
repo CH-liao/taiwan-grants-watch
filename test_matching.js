@@ -231,3 +231,42 @@ test('留學甄試分開標示尚未開始、碩士例外與公告異動', () =>
   assert.equal(row({study:'簡章有變更'}).status, 'maybe');
   assert.ok(row({study:'簡章有變更'}).missing.includes('簡章有變更'));
 });
+
+test('每所大專都有校級方案，系網連結只對應名錄內的校系且不計入方案', () => {
+  const schools = require('./schools.js');
+  const { campusSites, departmentNotices } = require('./resources.js');
+  const colleges = Object.keys(schools).filter(id => id.startsWith('u'));
+  const rows = evaluate({}, today);
+  assert.equal(colleges.length, 149);
+  assert.deepEqual(new Set(Object.keys(campusSites)), new Set(colleges));
+  assert.deepEqual(new Set(rows.filter(r => r.school && !r.department).map(r => r.school)), new Set(colleges));
+  assert.equal(rows.length, require('./grants.js').length + 14);
+  const sites = new Set();
+  for (const [id, {domain, sites: majors}] of Object.entries(campusSites)) {
+    assert.match(domain, /^[a-z0-9.-]+\.edu\.tw$/i);
+    for (const [major, url] of Object.entries(majors)) {
+      assert.ok(schools[id].majors[major], id + major);
+      const {hostname, protocol} = new URL(url);
+      assert.ok(hostname === domain || hostname.endsWith('.' + domain), url);
+      assert.match(protocol, /^https?:$/);
+      sites.add(url);
+    }
+  }
+  for (const [site, links] of Object.entries(departmentNotices)) {
+    assert.ok(sites.has(site), site);
+    for (const [label, url] of links) {
+      assert.ok(label.trim());
+      assert.equal(new URL(url).protocol, 'https:');
+      assert.match(new URL(url).hostname, /\.edu\.tw$/);
+    }
+  }
+});
+
+test('空中大學區分學士和專科，宗教研修學院可選研究所', () => {
+  assert.ok(majorOptions('u0A01','ba')['人文學系']);
+  assert.ok(!majorOptions('u0A01','ba')['行政管理科']);
+  assert.ok(majorOptions('u0A01','junior')['行政管理科']);
+  assert.ok(schoolOptions('master').u1R10);
+  assert.ok(!schoolOptions('ba').u1R10);
+  assert.equal(status('private',{school:'u0A01',level:'ba',year:'2',citizen:'yes'}),'no');
+});

@@ -1,4 +1,4 @@
-"""Build the offline 114 school selector from four Ministry of Education CSVs (see README)."""
+"""Build the offline 114 school selector from six Ministry of Education CSVs (see README)."""
 import csv
 import json
 from pathlib import Path
@@ -42,14 +42,43 @@ def catalogue(folder, prefix, registry, departments, width):
     return result
 
 
+def supplement(folder):
+    """Match the additional schools in MOE's 114 directory, excluding school-wide placeholders."""
+    with (folder / "ulistaddress.csv").open(encoding="utf-8-sig", newline="") as f:
+        campuses = {row[1]: row for row in list(csv.reader(f))[3:] if row[3] in ("空中大學", "宗教研修學院")}
+    if len(campuses) != 10:
+        raise ValueError("請核對 114 學年度空中大學及宗教研修學院名錄")
+    result = {}
+    with (folder / "ulistdepartmentlist_college.csv").open(encoding="utf-8-sig", newline="") as f:
+        for row in list(csv.reader(f))[2:]:
+            code, name = row[0], row[6].strip()
+            if code not in campuses or not name or row[5] == "99999007":
+                continue
+            campus = campuses[code]
+            if campus[4] != row[3]:
+                raise ValueError(f"校名不符 {code}")
+            kind = {"0A01": "national", "3A01": "local"}.get(code, "private")
+            school = result.setdefault("u" + code, dict(name=campus[4], city=campus[9], type=kind, majors={}))
+            # Degree offerings cross-checked against the 114 humanities register and both open universities.
+            if campus[3] == "空中大學":
+                level = "j" if name.endswith("科") else "b"
+            else:
+                level = "b" if code == "1R03" else "m"
+            school["majors"][name] = level
+    if len(result) != len(campuses):
+        raise ValueError("新增學校缺少系所資料")
+    return result
+
+
 def build(folder):
     schools = catalogue(folder, "u", "u1_new.csv", "students.csv", 4)
+    schools.update(supplement(folder))
     schools.update(catalogue(folder, "h", "high.csv", "base2.csv", 6))
     if schools["u0022"]["name"] != "國立臺灣科技大學":
         raise ValueError("請先核對臺科大比對規則")
     lines = [f'  "{key}":' + json.dumps(entry, ensure_ascii=False, separators=(",", ":"))
              for key, entry in schools.items()]
-    script = ("// 教育部統計處 114 學年度校系資料，依政府資料開放授權條款第 1 版整理。來源見 README.md\n"
+    script = ("// 教育部 114 學年度校系資料，依政府資料開放授權條款第 1 版整理。來源見 README.md\n"
               "const schools = {\n" + ",\n".join(lines) + "\n};\n"
               'if (typeof module !== "undefined") module.exports = schools;\n')
     path = Path(__file__).with_name("schools.js")

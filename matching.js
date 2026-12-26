@@ -277,6 +277,9 @@ function evaluate(raw, now, updates={}) {
     if (p.level==="early" && is("year","4","5")) {
       missing.push("學校、學制或年級不一致，請修正");
     }
+    if (!row.school && ["u0A01","u3A01"].includes(p.school) && rules.some(rule=>rule.key==="level")) {
+      missing.push("空中大學學籍及修課限制請依個別辦法核對");
+    }
     const alert=updates[item.id];
     if (alert) { missing.push(alert); row.warning=alert; }
     const closed=row.end && (row.end.length===10 ? now.slice(0,10)>row.end : now>=row.end);

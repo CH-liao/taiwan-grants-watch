@@ -129,7 +129,7 @@ def render(state):
         note=note, warn=warn, reviews="".join(reviews), sources="".join(sources), options="".join(options), filters=chips,
         records="".join(item for _, item in sorted(items, key=lambda x: x[0])))
     shell = (base / "matcher.html").read_text(encoding="utf-8")
-    for filename in ("schools.js", "grants.js", "matching.js", "app.js"):
+    for filename in ("schools.js", "grants.js", "resources.js", "matching.js", "app.js"):
         script = (base / filename).read_text(encoding="utf-8")
         shell = shell.replace(f'<script src="{filename}"></script>', f"<script>\n{script}\n</script>")
     # Only trust scripts from the bundled files, never from announcement data.

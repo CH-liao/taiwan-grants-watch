@@ -6,22 +6,24 @@
 
 ## 立即試用
 
-1. [直接使用線上版](https://ch-liao.github.io/taiwan-grants-watch/)。若要離線媒合，可[下載 ZIP](https://github.com/CH-liao/taiwan-grants-watch/archive/refs/heads/main.zip)，完整解壓縮後開啟 `matcher.html`，並保留同一目錄的 `schools.js`、`grants.js`、`matching.js` 和 `app.js`。
+1. [直接使用線上版](https://ch-liao.github.io/taiwan-grants-watch/)。若要離線媒合，可[下載 ZIP](https://github.com/CH-liao/taiwan-grants-watch/archive/refs/heads/main.zip)，完整解壓縮後開啟 `matcher.html`，並保留同一目錄的 `schools.js`、`grants.js`、`resources.js`、`matching.js` 和 `app.js`。
 2. 按「試填範例」載入虛構的臺中市私校大二學生。將上學期平均從 85 改為 79，觀察[臺中市勤學優秀學生獎學金](https://law.taichung.gov.tw/LawContent.aspx?id=GL000891)如何從「初步相符」變成「條件不符」，並顯示 80 分門檻。
-3. 填入自己的條件，不確定的欄位可留白。按「補填條件」跳到相關欄位，用「收藏」留下候選方案，展開「文件與注意事項」逐項勾選。
+3. 填入自己的條件，不確定的欄位可留白。用「收藏」留下候選方案。展開「資格與文件」查看比對結果、逐項勾選文件，或按「補填條件」跳到相關欄位。
 4. 申請前開啟「官方原文」，核對本期資格、兼領限制及學校收件日。多項減免同時相符時，請先確認能否併領。
 
 ### 媒合怎麼判斷
 
 程式逐條比對，分列「已符合」「未達條件」與「待確認」。遇到替代資格，只要有一條成立就採用。資料不足且仍有可能符合時保留為「待確認」。先列初步相符的方案，再列待確認、條件不符及已截止的方案。結果不代表錄取機率或正在受理。
 
-**目前收錄 266 項方案**，包括來自 51 所大專校院的 58 項校級獎助、196 項學院或系所獎助，以及 12 項政府與其他方案。統計包含已截止的歷史梯次、定期辦理的獎助與待確認是否續辦的辦法。校系選單比已收錄的獎助範圍廣，尚未涵蓋全臺所有校系。
+**共 765 項方案**，含 308 項校級、445 項院系及 12 項政府與其他獎助。[教育部 114 學年度大專校院一覽表](https://udb.moe.edu.tw/ulist/Resource)的 149 所學校都有校級資料。院系方案目前涵蓋 87 所、292 個校系組合。這些數字包含歷年梯次及未確認續辦的辦法，不能當成正在受理的件數。
+
+選校系後，可另查系網。名錄中有 5,160 個大專校系組合附系所網站，其中 2,082 個另有獎助相關連結。這些連結依系網標題整理，去重後共 2,487 個，可能包含轉貼、舊公告或獎助專區，未逐一核對資格或有效期限，均不列入媒合數。網址見 [resources.js](resources.js)。
 
 選校時可查看各校收錄數。選定學校後預設隱藏其他校系，仍保留政府方案。未選系所時會列出全校院系的方案。要跨校查詢，可取消「隱藏其他校系」後搜尋校名或關鍵字。收藏也會套用目前的篩選條件。
 
 例如選「學士班 → 東吳大學 → 歷史學系」，將方案來源切到「院系獎助」。填入上學期平均 75 分、操行 80 分，可看到[何江玉瑕紀念獎助學金](https://web-ch.scu.edu.tw/history/web_page/7675)的初篩結果。需要推薦、作品、特定證明或其他無法比對的條件會列為「待確認」。
 
-資料於 2026-12-26 整理。新增的 252 項校級和院系方案及校方原文見 [grants.js](grants.js)，原有方案與共用比對規則見 [matching.js](matching.js)。多項獎助可能同列於一份校方清單。收錄一項獎助只計一次，跨系適用不會重複計數。
+資料於 2026-12-26 整理。751 項校級和院系方案及校方原文見 [grants.js](grants.js)，原有方案與共用比對規則見 [matching.js](matching.js)。多項獎助可能同列於一份校方清單。收錄一項獎助只計一次，跨系適用不會重複計數。
 
 | 類別 | 收錄範圍 |
 | --- | --- |
@@ -37,20 +39,26 @@
 
 先選學制，再按「國內學校」搜尋校名、簡稱或縣市。搜尋「台科大」可找到國立臺灣科技大學，選校後用「資工」可找到資訊工程系。簡稱依文字順序比對，請確認正式名稱與縣市。換校時會清空舊系所，換學制時只保留仍適用的校系。若找不到選項，可改選校別、其他系所或留白。
 
-選單含 **139 所大專校院、505 所高中職、9,019 筆校系組合**。同校同名科系跨學制只計一次。資料取自教育部統計處（2026）114 學年度下列四份資料，依校碼、校名比對，排除附設國中部及無法相互核對的紀錄。學年度統計不代表當期招生情況。七年制與 4+X 項目沒有直接對應的學制選項，可先將學制留白查詢。
+選單含 **149 所大專校院、505 所高中職、9,048 筆校系組合**。同校同名科系跨學制只計一次。資料取自教育部 114 學年度下列六份資料，依校碼、校名比對，排除附設國中部及無法相互核對的紀錄。學年度統計不代表當期招生情況。七年制與 4+X 項目沒有直接對應的學制選項，可先將學制留白查詢。
 
 | 資料來源 | 原始 CSV |
 | --- | --- |
 | [大專校院名錄](https://data.gov.tw/dataset/6091) | [u1_new.csv](https://stats.moe.gov.tw/files/opendata/u1_new.csv) |
 | [大專院校各校科系別學生數](https://data.gov.tw/dataset/9622) | [students.csv](https://stats.moe.gov.tw/files/opendata/students.csv) |
+| [大專校院一覽表・學校通訊錄](https://udb.moe.edu.tw/ulist/Resource) | [ulistaddress.csv](https://udb.moe.edu.tw/ulist/Resource/download/ulistaddress?extension=csv) |
+| [大專校院一覽表・系所資料](https://udb.moe.edu.tw/ulist/Resource) | [ulistdepartmentlist_college.csv](https://udb.moe.edu.tw/ulist/Resource/download/ulistdepartmentlist_college?extension=csv) |
 | [一般高級中等學校名錄](https://data.gov.tw/dataset/6089) | [high.csv](https://stats.moe.gov.tw/files/school/114/high.csv) |
 | [高級中等學校科別資料](https://data.gov.tw/dataset/9617) | [base2.csv](https://stats.moe.gov.tw/files/opendata/base2.csv) |
 
-此開放資料依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)進行公眾釋出，使用者於遵守條款各項規定之前提下，得利用之。維護者可將四份 CSV 置於同一目錄，手動執行 `python build_schools.py <CSV資料夾>` 重建 `schools.js`。不需上傳原始 CSV。手動更新公告不會修改校系名錄或校系獎助。維護校系方案時請保留既有 ID 與文件順序，以免影響本機收藏和勾選紀錄，並逐筆核對原文、適用學制及校系。
+空中大學與宗教研修學院另參照[國立空中大學](https://www2.nou.edu.tw/hualien/Document/DownloadFile?id=48570#page=29)、[高雄市立空中大學](https://www.ouk.edu.tw/AboutUs/oukjianjie/oukjianjie02.htm)及[教育部學門查詢](https://udb.moe.edu.tw/ulist/ISCED/022?index=5)核對學制。
+
+政府資料開放平臺列出的資料依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)進行公眾釋出，使用者於遵守條款各項規定之前提下，得利用之。維護者可將六份 CSV 置於同一目錄，手動執行 `python build_schools.py <CSV資料夾>` 重建 `schools.js`。不需上傳原始 CSV。手動更新公告不會修改校系名錄或校系獎助。維護校系方案時請保留既有 ID 與文件順序，以免影響本機收藏和勾選紀錄，並逐筆核對原文、適用學制及校系。
 
 ### 隱私
 
 條件只在瀏覽器內比對，預設不寫入儲存區。勾選「記住條件、收藏與勾選進度」才會寫入目前瀏覽器的 `localStorage`，資料未加密，請勿在共用電腦使用。取消勾選可刪除該頁儲存的資料，「全部清除」會一併清空畫面。不同檔案、瀏覽器或隱私模式可能無法共用或保留進度。Python 公告更新程式不讀取個人條件。
+
+點選「用 Google 搜尋校網」才會將校網域名、所選系所名稱和獎學金關鍵字交給 Google 搜尋。搜尋字串不含成績、戶籍或家庭條件。點選原文或系網連結會前往對應網站。
 
 線上版使用 `ch-liao.github.io` 的瀏覽器儲存區。[同源網頁](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy#cross-origin_data_storage_access)可能存取已儲存的資料。若條件敏感，建議維持預設的不儲存模式。
 
