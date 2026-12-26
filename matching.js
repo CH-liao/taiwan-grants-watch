@@ -1,0 +1,216 @@
+"use strict";
+
+// Option keys double as the accepted values for locally restored profiles.
+const yesNo = {yes:"是", no:"否"};
+const cities = "臺北市 新北市 桃園市 臺中市 臺南市 高雄市 基隆市 新竹市 嘉義市 新竹縣 苗栗縣 彰化縣 南投縣 雲林縣 嘉義縣 屏東縣 宜蘭縣 花蓮縣 臺東縣 澎湖縣 金門縣 連江縣".split(" ");
+const fields = {
+  level:["目前學制", {ba:"學士班",junior:"二專或五專後二年",master:"碩士班",phd:"博士班",high:"高中職",early:"五專前三年"}],
+  year:["目前年級", {first:"一上",later:"一下",2:"二年級",3:"三年級",4:"四年級",5:"五年級以上",extra:"延修"}],
+  school:["國內學校", {ntust:"國立臺灣科技大學", national:"其他國立學校", private:"私立學校", local:"直轄市或縣市立學校"}],
+  major:["就讀系所", {ee:"電機工程系所",other:"其他系所"}],
+  city:["戶籍縣市",Object.fromEntries(cities.map(c=>[c,c]))],
+  resident:["設籍已滿半年",yesNo],
+  score:["上學期平均",100],
+  incomeStatus:["政府認定家戶身分",{low:"低收入戶",mid:"中低收入戶",none:"皆非"}],
+  citizen:["中華民國國籍",yesNo],
+  mode:["修業方式",{day:"日間一般生",evening:"進修部",work:"在職專班"}],
+  passed:["上學期各科皆及格",yesNo],
+  conduct:["上學期操行分數",100],
+  clean:["上學期無曠課、記過，且警告未達三支",yesNo],
+  rank:["上學年班排前 30%",yesNo],
+  annualConduct:["上學年操行 ≥ 80 或 A−，且未受申誡或警告以上處分",yesNo],
+  hardship:["有導師開立的家境清寒或家庭變故證明",yesNo],
+  special:["特殊境遇家庭子女或孫子女（具有效證明）",yesNo],
+  indigenous:["具原住民身分",yesNo],
+  disability:["身障證明、手冊或鑑定",{self:"學生本人",parent:"父母或法定監護人",assessment:"僅有法定特教身障鑑定證明",none:"皆非"}],
+  income:["家庭年所得區間（新臺幣）",{a:"50 萬元以下",b:"逾 50 萬至 70 萬元",c:"逾 70 萬至 90 萬元",d:"逾 90 萬至 220 萬元",e:"逾 220 萬元"}],
+  eligible:["勵學獎學金的經濟不利資格",{a:"A 類｜具指定學雜費減免資格",b:"B 類｜符合助學金資格或校方認定經濟不利",none:"皆不符合"}],
+  otherAward:["已領其他公部門獎學金",yesNo],
+  funded:["享政府公費或校方全額負擔學雜費及食宿",yesNo],
+  youth:["高中職應屆畢（肄）業且未滿 22 歲",yesNo],
+  plan:["海外留學規劃",{phd:"海外實體博士班",master:"海外實體碩士班",none:"無此規劃"}],
+  masterRoute:["符合簡章碩士班例外（學群、國別或指定身分）",yesNo],
+  doctorate:["支領前已取得博士學位",yesNo]
+};
+
+function validProfile(raw) {
+  const profile = {};
+  for (const [key,[,options]] of Object.entries(fields)) {
+    const value = String(raw?.[key] ?? "").trim();
+    if (!value) continue;
+    if (typeof options === "number") {
+      if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) && Number(value)<=options) profile[key]=value;
+    } else if (Object.hasOwn(options,value)) profile[key]=value;
+  }
+  return profile;
+}
+
+function evaluate(raw, now, updates={}) {
+  const p=validProfile(raw);
+  // Unknown is distinct from a negative answer, including inside alternative routes.
+  const is=(key,...options)=>p[key]===undefined ? null : options.includes(p[key]);
+  const yes=key=>is(key,"yes"), no=key=>is(key,"no");
+  const atLeast=(key,min)=>p[key]===undefined ? null : Number(p[key])>=min;
+  const any=(...values)=>values.includes(true) ? true : values.includes(null) ? null : false;
+  const check=(key,text,value=yes(key))=>({key,text,value});
+  const remaining=(...keys)=>keys.find(key=>!p[key]);
+  const benefitCheck=check(remaining("otherAward","funded"),"另查政府獎學金及公費兼領限制",no("funded")&&no("otherAward")?true:null);
+  const firstTerm=p.year==="first";
+  const grade=n=>check("score","上學期平均至少 "+n+" 分",atLeast("score",n));
+  const aidScore=atLeast("score",60);
+  const exception=(!p.city||p.city==="臺東縣") && aidScore===false;
+  const campus=check("level","大專或研究所在學",is("level","junior","ba","master","phd"));
+  const college=check("level","二專、五專後二年或學士班",is("level","junior","ba"));
+  const ordinary=check("year","修業年限內",is("year","first","later","2","3","4","5"));
+  const afterFirst=check("year","非一年級上學期",is("year","later","2","3","4","5","extra"));
+  const localSchool=check("school","國立或教育部主管私校",is("school","ntust","national","private"));
+  const highPlus=check("level","高中職或大專以上",p.level ? true : null);
+  const citizen=check("citizen","具中華民國國籍");
+  const registered=check("city","在臺設有戶籍",p.city ? true : null);
+  const cityChecks=city=>[check("city","設籍"+city,is("city",city)),check("resident","設籍滿 6 個月")];
+  const means=check("incomeStatus","低收或中低收入戶",is("incomeStatus","low","mid"));
+  const poor=check("hardship","具導師清寒或變故證明");
+  const cleanAward=check("otherAward","未領其他公部門獎學金",no("otherAward"));
+  const selfPaid=check("funded","非公費或校方全額供給",no("funded"));
+  const regular=check("mode","日間或進修學制，非在職專班",is("mode","day","evening"));
+  const nativeScore=n=>firstTerm ? check(null,"新生須另核對高三上下學期成績",null) : grade(n);
+  const behavior=check("conduct","上學期操行至少 80 分",atLeast("conduct",80));
+  const ntust=check("school","臺科大在學",is("school","ntust"));
+  const native=check("indigenous","具原住民身分");
+  const cip="https://law.cip.gov.tw/LawContent.aspx?id=FL029068&media=print";
+  const cipDocs=["線上填表後列印、簽名或蓋章","含班排及班級人數的上學期成績單，新生依簡章備高中成績","查驗不到身分時補戶籍或低收、中低收入戶證明"];
+  const cipNote="獎、助學金限領一項，依名額審查。排除在職專班、推廣教育、空大等要點第 2 點所列學制。新生應另核對採計方式。";
+  const tuitionNote="同類政府減免原則擇一，重讀、轉學或雙重學籍請先向學校核對。";
+  const tuitionTime="依校方學雜費減免收件期";
+  const household="詳記事戶口名簿或近 3 個月內詳記事戶籍證明";
+  const programs=[
+    {
+      id:"merit",title:"大專校院清寒優秀學生勵學獎學金",agency:"教育部",amount:"A 類每月 8,000 元 · B 類每月 10,000 元",
+      url:"https://edu.law.moe.gov.tw/LawContent.aspx?id=GL002414",
+      rules:[citizen,check("level","專科或學士班",is("level","early","junior","ba")),check("year","二年級以上，非延修",is("year","2","3","4","5")),regular,
+        check("eligible","具 A 類或 B 類經濟不利資格",is("eligible","a","b")),check("rank","上學年班排前 30% 以內"),check("annualConduct","上學年操行與獎懲達標"),
+        benefitCheck],
+      period:"由學校審查，請查校內通知",docs:["先向學校確認是否須補交經濟資格與成績佐證"],
+      note:"A 類含特定學雜費減免資格，B 類含不利處境助學資格或校方認定。校方可提高標準。宗教研修、空大及軍警校院不適用。同質政府獎學金與公費有兼領限制。"
+    },
+    {
+      id:"private",title:"私立大專校院學雜費差額減免",agency:"教育部",amount:"每學期最高 17,500 元",
+      url:"https://www.edu.tw/helpdreams/cp.aspx?Create=1&n=12DCCAD47B49E27F",
+      rules:[college,citizen,ordinary,check("school","國內私立學校",is("school","private"))],
+      period:"註冊時由學校直接減免",docs:["核對繳費單上的減免金額，通常免申請"],
+      note:"進修學制按學分費 50% 計算，統一收費者比照日間學制。"+tuitionNote
+    },
+    {
+      id:"low",title:"低收入戶與中低收入戶學雜費減免",agency:"教育部",amount:"低收全免 · 中低收減免 60%",
+      url:"https://edu.law.moe.gov.tw/LawContent.aspx?id=GL000545",
+      rules:[highPlus,localSchool,ordinary,means],period:tuitionTime,
+      docs:["校方申請表","低收或中低收入戶證明，未檢附時由校方電子查驗"],
+      note:"依戶籍地政府認定，重修與補修費用除外。"+tuitionNote
+    },
+    {
+      id:"special",title:"特殊境遇家庭子女、孫子女學雜費減免",agency:"教育部",amount:"專科以上減免 60%",
+      url:"https://edu.law.moe.gov.tw/LawContent.aspx?id=GL001194",
+      rules:[highPlus,localSchool,ordinary,check("special","具有效特殊境遇家庭子女或孫子女資格")],period:tuitionTime,
+      docs:["校方申請書",household,"有效的特殊境遇家庭身分證明"],
+      note:"高中職依辦法第 5 條另計，重修及補修除外。單親身分不能直接代替證明。"+tuitionNote
+    },
+    {
+      id:"disability",title:"身心障礙學生及身障人士子女就學費用減免",agency:"教育部",amount:"按程度減免 40%、70% 或全額",
+      url:"https://edu.law.moe.gov.tw/LawContent.aspx?id=FL009158",
+      rules:[highPlus,check("disability","本人或家屬身障資格、法定特教鑑定",is("disability","self","parent","assessment")),
+        check("income","最近一年家庭所得不逾 220 萬元",is("income","a","b","c","d")),
+        ...(p.disability==="parent"?[ordinary,...(is("level","master","phd")?[regular]:[])]:[])],
+      period:tuitionTime,docs:["學校申請表",household,"身障證明、手冊或法定鑑定證明，依規定辦理電子查驗"],
+      note:"所得含分離課稅所得，計入人員依婚姻與家庭情形認定。本人和子女的延修及重補修規定不同，僅持法定特教鑑定證明者按輕度標準，請核對第 11 條。"+tuitionNote
+    },
+    {
+      id:"ind-award",title:"大專校院原住民學生獎學金",agency:"原民會",amount:"每學期 32,000 元",url:cip,
+      rules:[college,ordinary,native,nativeScore(70),selfPaid,regular],
+      period:"本期收件日請查原民會及校內公告",docs:cipDocs,note:cipNote
+    },
+    {
+      id:"ind-aid",title:"大專校院原住民學生助學金",agency:"原民會",amount:"一般 20,000 元 · 低收 30,000 元",url:cip,
+      rules:[college,ordinary,native,firstTerm?nativeScore(60):check(exception?remaining("city"):"score","上學期平均至少 60 分，蘭嶼雅美族另有例外",exception?null:aidScore),selfPaid,regular],
+      period:"本期收件日請查原民會及校內公告",docs:cipDocs,
+      note:"設籍蘭嶼鄉且具雅美族身分者另有一般助學金例外。中低收助學金 20,000 元，原則須服務 24 小時。"+cipNote
+    },
+    {
+      id:"taichung",title:"中等以上學校勤學優秀學生獎學金",agency:"臺中市",amount:"大專組每學期原則 3,000 元",
+      url:"https://law.taichung.gov.tw/LawContent.aspx?id=GL000891",
+      rules:[highPlus,...cityChecks("臺中市"),grade(80),check("passed","上學期各科及格"),cleanAward,
+        check(remaining("incomeStatus","hardship"),"低收、中低收或導師證明清寒",any(means.value,poor.value))],
+      period:"學校彙送 2/20–3/20、9/15–10/15",docs:["申請書","戶口名簿或戶籍謄本影本","校方查證造冊或導師證明","學校蓋章的上學期百分制成績單影本"],
+      note:"不受理個人直送，請提早向學校申請。研究所亦屬大專組，五專前三年屬高中組，每名原則 2,000 元。"
+    },
+    {
+      id:"tainan",title:"臺南市清寒優秀學生獎學金",agency:"臺南市",amount:"大專組每學期原則 5,000 元",
+      url:"https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=FL061007&media=print",
+      rules:[check("level","高中職、專科或學士",is("level","ba","junior","high","early")),...cityChecks("臺南市"),afterFirst,ordinary,
+        check("mode","日間一般生",is("mode","day")),p.level?grade(is("level","early","high")?75:80):check("level","依學制核對 75 或 80 分門檻",atLeast("score",75)===false?false:null),
+        check(remaining("incomeStatus","special","income"),"低收、中低收、特殊境遇或家庭年所得不逾 50 萬",any(means.value,yes("special"),is("income","a"))),
+        check("clean","上學期無曠課、記過，且警告未達三支"),benefitCheck],
+      period:"學校彙送 3/1–3/31、9/15–10/15",docs:["申請書與戶籍證明","前學期成績、出勤與獎懲紀錄","在學證明或學生證影本","經濟身分證明或最近年度所得資料清單"],
+      note:"高中職及五專前三年原則 3,000 元。實習、進修部與公費生等不適用。曾受警告、獲其他獎項者，請確認第 3、9 點及當期校規。"
+    },
+    {
+      id:"nantou",title:"南投縣清寒優秀學生獎學金（大專以上組）",agency:"南投縣",amount:"每學期 3,000 元",
+      url:"https://glrs.nantou.gov.tw/LawContent.aspx?id=GL000436&media=print",
+      rules:[campus,...cityChecks("南投縣"),afterFirst,regular,grade(80),behavior,cleanAward,
+        check("funded","非公費生",no("funded")||null),check(remaining("incomeStatus","hardship"),"低收或導師證明清寒",any(is("incomeStatus","low"),poor.value))],
+      period:"每學期由學校初審，請查校內期限",docs:["申請書","戶籍謄本或戶口名簿影本","成績單與學生證影本","低收入戶或導師證明，身障者另查應附資料"],
+      note:"此處只比對大專以上組，含碩博士。排除空大、在職進修、推廣學分班、實習生與學分費補助學生。"
+    },
+    {
+      id:"ee",title:"電機系所陳朝旺先生獎學金",agency:"臺科大",amount:"每名 20,000 元",
+      url:"https://sa.ntust.edu.tw/Scholarship_doc/A106-02Method.pdf",
+      rules:[ntust,check("major","電機工程系所",is("major","ee")),campus,check("mode","一般生",is("mode","day")),grade(70),behavior],
+      period:"每學期查學務處公告，當期名額待核對",docs:["申請書及自傳","前一學期成績單","依組別附清寒或競賽等證明"],
+      note:"依 111 年 11 月修正版，經費用完即止。包括碩、博士，學業也可採 GPA 2.44，系統只比對百分制。"
+    },
+    {
+      id:"ntust",title:"115 學年度不利處境助學金",agency:"臺科大",amount:"依學制與所得級距核定",
+      url:"https://student.ntust.edu.tw/p/405-1053-82565,c8425.php?Lang=zh-tw",
+      rules:[ntust,check("level","學士或碩博士",is("level","ba","master","phd")),citizen,registered,ordinary,...(is("level","master","phd")?[regular]:[]),...(is("level","ba","master")?[check("year","大學及碩士限四年內",is("year","first","later","2","3","4"))]:[]),check("income","年所得符合學制門檻",is("level","ba")?is("income","a","b","c"):is("level","master","phd")?is("income","a","b"):null)],
+      period:"本期 2026/09/01–10/08，郵寄看郵戳",end:"2026-10-08",
+      docs:["列印並簽名的申請表","本人及關係人詳記事戶籍資料，採戶口名簿時另附未異動查詢結果","有外籍關係人或上學期未修課者請核對附件"],
+      note:"本期學士年所得上限 90 萬，研究所 70 萬。另查利息、不動產、前學期 GP 1.7、新生例外及重複補助限制。不可套用到下學年。"
+    },
+    {
+      id:"youth",title:"116 年青年生涯領航計畫",agency:"青年署",amount:"計畫補助最高 28.5 萬元",
+      url:"https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=51",
+      rules:[registered,check("youth","高中職應屆畢（肄）業及未滿 22 歲")],
+      start:"2026-12-01 12:00",end:"2027-03-02 12:00",period:"請至青領計畫官網註冊",
+      docs:["確認身分及當期資格","依計畫系統填寫註冊及申請資料"],
+      note:"屬職場體驗、志願服務等探索補助，非一般在學獎學金。完整繳件項目依計畫網站為準。"
+    },
+    {
+      id:"study",title:"116 年教育部留學獎學金甄試",agency:"教育部",amount:"一般生每年 16,000 美元",
+      url:"https://ws.moe.edu.tw/001/Upload/7/relfile/10012/108485/0f85cc5b-af23-487c-a423-0ba49a17be20.pdf#page=3",
+      rules:[citizen,registered,check("plan","擬讀海外實體碩博士班",is("plan","phd","master")),
+        ...(p.plan==="master"?[check("masterRoute","符合簡章規定的碩士班例外")]:[]),check("doctorate","支領前尚無博士學位",no("doctorate"))],
+      start:"2027-01-11 08:30",end:"2027-02-03 12:00",period:"3 月 12 日僅限入學許可補件",
+      docs:["繳費證明及親簽報名表","學歷或考試資格證明","入學許可、在學證明或規定切結書","系所排名佐證及大學以上成績單","依簡章第七點補齊各類別其餘資料"],
+      note:"一般生原則限博士。碩士須符藝術、建築規劃設計、特定新南向國家或指定身分等例外。另查簡章第五點的年齡、學歷、入學與公費限制，排除中國大陸及港澳。"
+    }
+  ];
+
+  return programs.map(item=>{
+    const {rules,...row}=item;
+    const pass=[], missing=[], fail=[], needs=[];
+    for (const rule of rules) {
+      if (rule.value===true) pass.push(rule.text);
+      else if (rule.value===false) fail.push(rule.text);
+      else { missing.push(rule.text); if(rule.key && !p[rule.key]) needs.push(rule.key); }
+    }
+    if ((p.level==="early" && is("year","4","5")) || (p.school==="ntust" && is("level","high","early","junior"))) {
+      missing.push("學校、學制或年級不一致，請修正");
+    }
+    const alert=updates[item.id];
+    if (alert) { missing.push(alert); row.warning=alert; }
+    const closed=row.end && (row.end.length===10 ? now.slice(0,10)>row.end : now>=row.end);
+    const status=closed && !alert?"closed":fail.length?"no":missing.length?"maybe":"match";
+    return {...row,status,pass,missing,fail,needs,upcoming:Boolean(row.start && now<row.start)};
+  });
+}
+
+if(typeof module!=="undefined") module.exports={evaluate,fields,validProfile};

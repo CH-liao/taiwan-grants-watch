@@ -44,7 +44,7 @@ def show_notice(row, key, now, stale, counts):
     for d in deadlines:
         day, clock = d["date"], d["time"]
         remaining = (date.fromisoformat(day) - date.fromisoformat(today)).days
-        expired = day < today or (day == today and clock and clock < now[11:])
+        expired = day < today or (day == today and clock and clock <= now[11:])
         warning = row["published"] and day < row["published"]
         if not expired and not missing and not stale and not warning:
             active.append(day)
@@ -111,7 +111,20 @@ def render(state):
                     f'{name} <b>{counts[key]}</b></button>' for key, name in filters)
     initial = all(row["status"] == "base" for s in state["sources"].values() for row in s["items"].values())
     note = "初次收錄，不計為新增" if items and initial else "與各來源上次成功讀取的內容比對"
-    return Template(Path(__file__).with_name("view.html").read_text(encoding="utf-8")).substitute(
+    reviews = []
+    for key, ident, deadline in (("study", "116年", "2027-02-03 12:00"), ("youth", "51", "2027-03-02 12:00")):
+        src = state["sources"].get(key, {})
+        item = src.get("items", {}).get(ident)
+        if (not item or src["error"] or item["status"] == "missing" or item.get("edited")
+                or not any(d["date"] + " " + d["time"] == deadline for d in item["deadlines"])):
+            reviews.append(f'<p class="issue" data-review="{key}">{SOURCES[key][0]}的公告有異動或未能核對，請查最新原文。</p>')
+    base = Path(__file__).parent
+    board = Template((base / "view.html").read_text(encoding="utf-8")).substitute(
         checked=h(now), count=len(items), ok=len(sources)-len(errors), total=len(sources),
-        note=note, warn=warn, sources="".join(sources), options="".join(options), filters=chips,
+        note=note, warn=warn, reviews="".join(reviews), sources="".join(sources), options="".join(options), filters=chips,
         records="".join(item for _, item in sorted(items, key=lambda x: x[0])))
+    shell = (base / "matcher.html").read_text(encoding="utf-8")
+    for filename in ("matching.js", "app.js"):
+        script = (base / filename).read_text(encoding="utf-8")
+        shell = shell.replace(f'<script src="{filename}"></script>', f"<script>\n{script}\n</script>")
+    return shell.split("<!--BOARD-->")[0] + board + shell.split("<!--END-BOARD-->")[1]

@@ -72,6 +72,19 @@ class WatchTests(unittest.TestCase):
         self.assertIn("測試獎學金", page)
         self.assertNotIn("<script>untrustedTitle()</script>", page)
 
+    def test_offline_report_flags_edited_or_unavailable_linked_notices(self):
+        row = dict(self.notice, id="51", body="申請截止：116年3月2日中午12時")
+        state = compare({}, {"youth": [row]}, FIRST)
+        page = BeautifulSoup(render(state), "html.parser")
+        self.assertTrue(page.select_one("form#profile"))
+        self.assertFalse(page.select("script[src], #offline"))
+        self.assertEqual(len(page.select("#notices article")), 1)
+        self.assertTrue(page.select_one('[data-review="study"]'))
+        self.assertFalse(page.select_one('[data-review="youth"]'))
+        for update in ("測試連線失敗", [dict(row, title="變更資格")], [dict(row, id="52")]):
+            updated = compare(state, {"youth": update}, NEXT)
+            self.assertIn('data-review="youth"', render(updated))
+
     def test_source_urls(self):
         self.assertTrue(allowed_url(URL))
         for url in (

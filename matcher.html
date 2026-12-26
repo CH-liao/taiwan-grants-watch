@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>獎助指南｜個人化獎學金媒合</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#18382f;--mid:#50695f;--green:#00624b;--rule:#d6e1d9;--gold:#f2c874;--paper:#f5f7f3;--muted:#edf4ef}
+body{margin:0;background:var(--paper);font:16px/1.6 "Microsoft JhengHei UI","PingFang TC",sans-serif;color:var(--ink);overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}button,select,input{color:inherit;font:inherit;min-width:0;accent-color:var(--green)}
+button,select,summary,input[type=checkbox]{cursor:pointer}button{border:0;background:none;padding:0}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #cc8530;outline-offset:3px}
+button:hover,summary:hover,a:hover{color:#007755}a{color:var(--green);text-underline-offset:4px}
+header{background:#0f3933;color:white}.wrap,main{max-width:1240px;margin:auto;padding:0 32px}
+.header,.horizontal,.split,.programFoot,.selects,.top,.tools,.section,.intro,.tabs{display:flex;align-items:center;gap:12px}
+.header,.split,.programFoot,.top,.section,.intro{justify-content:space-between}
+.logo{font-size:20px;letter-spacing:2px;font-weight:800;display:flex;align-items:center;gap:10px}
+.header nav{display:flex;gap:28px}.header button{font-size:15px;color:#cde1da;padding:18px 2px 15px;border-bottom:3px solid transparent}
+.header button[aria-pressed=true]{color:#fff;border-color:var(--gold);font-weight:700}
+.header button:hover{color:var(--gold)}
+.intro{padding:28px 0 24px;gap:18px}.intro h1{font-size:clamp(26px,3vw,36px);letter-spacing:.02em;line-height:1.4}
+.intro p,.help,.sub,.section,.stamps,.top{font-size:14px;color:var(--mid)}
+.intro p{margin-top:6px}.intro svg{height:84px;max-width:26%}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:26px;align-items:start}
+aside,.grant,#notices article{background:#fff;border:1px solid var(--rule);border-radius:16px}
+aside{padding:19px 20px}aside h2,.results h2{font-size:20px}.textBtn{font-size:14px;color:var(--green);font-weight:700}
+.intake{margin:12px 0 16px;font-size:14px;color:#405b51}
+.examples{background:var(--muted);font-size:14px;color:#155b49;border-radius:8px;padding:8px 10px;width:100%;text-align:center;font-weight:700}
+.examples:hover{background:#dfefe5}
+.group{border-top:1px solid var(--rule);margin-top:14px}
+.group summary{font-weight:700;padding:13px 0 0;list-style:none}.group summary:after{content:"＋";float:right;font-weight:400;color:var(--mid)}
+.group[open] summary:after{content:"－"}.group summary::-webkit-details-marker{display:none}
+.inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.inputs label{font-size:14px;color:#304e43;font-weight:600;display:flex;flex-direction:column;justify-content:end}
+.wide{grid-column:1/-1}select,input:not([type=checkbox]){border:1px solid #bfcec5;border-radius:8px;padding:8px 10px;background:#fff;width:100%;min-height:41px;font-size:15px;font-weight:400}
+.inputs :is(input,select){margin-top:5px;color:var(--ink)}.inputs select:has(option:first-child:checked),input::placeholder{color:#607569}
+input:invalid{border-color:#ac3a24;background:#fff4f1}
+#invalid,.issue{color:#853222;font-size:14px;background:#fff0e9;padding:10px 12px;border-radius:7px;margin:10px 0}
+.privacy{margin-top:18px;border-top:1px solid var(--rule);padding-top:16px}.privacy label,.checklist label{display:flex;gap:8px;align-items:start;font-size:14px}
+input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:3px 0}
+.privacy p{margin:5px 0;font-size:13px;color:var(--mid)}
+#jump{display:none}
+.results{min-width:0}
+.results .split{gap:10px;margin:2px 0 14px;flex-wrap:wrap}
+.results .split input{width:min(49%,280px)}
+.tabs{gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button,#notices nav button{font-size:14px;font-weight:600;padding:8px 10px;border-radius:8px;text-align:center}
+.tabs button:not([aria-pressed=true]):hover,#notices nav button:hover{background:#e6eee8}
+.tabs button[aria-pressed=true],#notices nav button[aria-pressed=true]{background:var(--green);color:white}
+.tabs b,#notices nav b{font:600 13px system-ui;padding-left:4px}
+#summary{font-size:14px;margin:10px 0 14px;color:var(--mid)}
+.grant{margin-bottom:14px;padding:19px 22px 14px;position:relative;box-shadow:0 2px 4px #203c3004}
+.grant.match{border-color:#9ac6ad;box-shadow:inset 4px 0 #168466}
+.grant .bar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mid);margin-right:64px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;font-size:13px;font-weight:700;letter-spacing:.02em;padding:3px 9px;background:#e9f0f7;color:#345671;border-radius:6px}
+.match .badge{background:#dff4e8;color:#006343}.no .badge{background:#f8e9e4;color:#954124}.closed .badge{background:#eaece9;color:#515952}
+.saved{display:flex;align-items:center;gap:5px;color:#50695f;position:absolute;top:14px;right:12px;font-size:14px;padding:8px}
+.saved[aria-pressed=true]{color:#00634a;font-weight:700}
+.grant h3{font-size:21px;line-height:1.45;letter-spacing:.01em;margin:10px 0 3px}
+.money{font-weight:700;color:#006449;font-size:16px}.period{font-size:14px;color:var(--mid);margin-top:5px}
+.reason{font-size:14px;line-height:1.7;background:#f3f6f3;border-radius:8px;margin:12px 0;padding:10px 13px}
+.reason p+p{margin-top:6px}.reason b{margin-right:10px}.reason .yes b{color:#00634a}.reason .missing b{color:#855600}.reason .bad b{color:#973526}
+.programFoot{font-size:14px;gap:8px;flex-wrap:wrap}.programFoot button{font-weight:700;color:var(--green);padding:4px 0}
+#matches .programFoot a{font-weight:700;text-decoration:none}
+.more{border-top:1px dashed var(--rule);margin:10px 0 5px;padding-top:12px}
+.more p{font-size:14px;color:var(--mid);margin-top:8px}.more strong{font-size:15px}
+.checklist{display:grid;gap:7px;margin:9px 0 14px}.checklist input:checked+span{color:#586d60;text-decoration:line-through}
+.fill{font-size:14px;margin-left:8px;text-decoration:underline;text-underline-offset:3px;color:#126348;font-weight:700}
+.empty{padding:36px 12px;text-align:center;border:1px dashed #acbdb1;border-radius:12px;background:white}
+.empty p{margin:8px 0}.empty button{font-weight:700;color:var(--green)}
+#notices{padding:26px 0}#notices h1{font-size:30px}#notices summary{cursor:pointer;font-size:14px;font-weight:bold}
+#notices details{font-size:14px;margin-top:10px}#notices li span{margin-left:10px;color:var(--mid)}
+#notices nav{display:flex;gap:5px;flex-wrap:wrap}.tools{margin:20px 0 12px}.tools select{max-width:38%}
+.section{margin:14px 0;flex-wrap:wrap}.section b{color:var(--ink)}#notices article{margin:12px 0;padding:16px 20px}
+.top a{white-space:nowrap}.top em{color:#743600;margin-right:10px;font-style:normal}
+#notices article h2{font-size:19px;line-height:1.5;margin:8px 0}
+.deadline{background:#e9f5ed;font-size:14px;padding:10px 14px;border-radius:8px;margin-top:6px}
+.deadline b{font-size:16px}.deadline span{margin-left:6px}.past{color:#555d5b;background:#f0f2f0}.soon{background:#fff3d8}
+.old,.check{color:#8b4524;font-size:14px}.add{color:#0e6f4d}
+footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font-size:13px;color:var(--mid)}
+@media(max-width:980px){.wrap,main{padding:0 20px}.layout{grid-template-columns:300px minmax(0,1fr);gap:16px}aside,.grant{padding:16px}.intro svg{max-width:20%}}
+@media(max-width:760px){.layout{display:block}.intro{padding:22px 0 16px}.intro svg{display:none}.header nav{gap:14px}.header button{padding:15px 0 12px;font-size:14px}.logo{font-size:17px;gap:6px;letter-spacing:0}.wrap,main{padding:0 14px}.logo svg{width:26px}.results{margin-top:22px;scroll-margin:14px}.inputs{column-gap:10px}#jump{display:block;background:var(--green);color:white;font-weight:bold;width:100%;padding:10px;border-radius:9px;margin-top:14px}.grant h3{font-size:19px}.tabs{gap:3px}.tabs button{padding:7px}.tools{align-items:stretch;flex-direction:column;gap:8px}.tools select{max-width:100%}#notices article{padding:15px}.saved{right:8px;top:10px}.results .split input{width:55%}}
+@media(max-width:380px){.inputs{grid-template-columns:1fr}.header nav{gap:7px}.logo svg{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap header">
+  <div class="logo"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 9Q10 8 16 13V31Q10 26 3 27Z" fill="#b4deca"/><path d="M33 9Q26 8 20 13V31Q26 26 33 27Z" fill="#f3c674"/><circle cx="18" cy="6" r="4" fill="#fcf3d8"/></svg>獎助指南</div>
+  <nav aria-label="主要功能"><button id="toMatch" aria-pressed="true">個人媒合</button><button id="toNotices" aria-pressed="false">公告追蹤</button></nav>
+</div></header>
+<main>
+<noscript>個人媒合需要 JavaScript，請開啟後重新整理。</noscript>
+<section id="matches">
+  <div class="intro">
+    <div><h1>找適合你的獎學金與補助</h1><p>選填就學條件，立即查看相符原因、申請期限和準備文件。資料只在這台裝置上處理。</p></div>
+    <svg viewBox="0 0 235 90" width="230" aria-hidden="true">
+      <circle cx="172" cy="41" r="38" fill="#fae7ac"/><path d="M14 80h213" stroke="#afc6b7" stroke-width="2"/>
+      <g stroke="#185444" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M55 65h115v14H55a7 7 0 0 1 0-14Z" fill="#e1f0e6"/><path d="M57 72h112" stroke="#8ab4a4"/>
+        <path d="M44 48h107a8 8 0 1 1 0 16H44z" fill="#f7c576"/><path d="M51 56h93" stroke="#b87c40"/>
+        <path d="M82 27v14Q109 60 139 41V27" fill="#248368"/><path d="m59 24 50-20 51 20-51 16z" fill="#125448"/>
+        <path d="m110 22 37 6v15" fill="none" stroke="#fada87"/><path d="m145 41-3 11h9l-2-11Z" fill="#fbd491"/>
+        <path d="M185 78q9-17 25-24m-25 24q0-17-8-27" fill="none"/>
+        <path d="M191 69q1-25 27-22-7 22-27 22Zm-7-4q-18-2-15-24 18 5 15 24Z" fill="#8fc4a1"/>
+      </g><path d="m29 21 3 9 8 3-8 3-3 8-3-8-9-3 9-3zM208 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ce8c35"/>
+    </svg>
+  </div>
+  <div class="layout">
+    <aside id="conditions" aria-label="個人條件">
+      <div class="split"><h2>我的條件</h2><button class="textBtn" id="clear">全部清除</button></div>
+      <p class="intake">無須填寫姓名或證號。不確定的欄位可留白，不會因此判定不符。</p>
+      <button class="examples" id="example">試填範例 · 臺中市大二學生</button>
+      <div id="invalid" role="alert" hidden></div>
+      <form id="profile" autocomplete="off"></form>
+      <div class="privacy"><label><input id="remember" type="checkbox">記住條件、收藏與勾選進度</label><p id="privacyText" role="status">預設不儲存。共用裝置請勿勾選。</p></div>
+      <button id="jump">查看媒合結果 ↓</button>
+    </aside>
+    <section class="results" id="results" aria-labelledby="resultTitle">
+      <div class="split"><h2 tabindex="-1" id="resultTitle">媒合結果</h2><input id="search" type="search" autocomplete="off" placeholder="搜尋方案或機關" aria-label="搜尋方案或機關"></div>
+      <div class="tabs" id="filters" role="group" aria-label="媒合狀態"></div>
+      <p id="summary" role="status"></p>
+      <div id="cards"></div>
+    </section>
+  </div>
+  <footer>非官方初篩工具　｜　資格規則核對於 2026/12/26。初步相符只代表通過列出的條件，仍須查閱當期簡章與校內期限。金額除特別標註外均為新臺幣。日期以臺灣時間顯示。</footer>
+</section>
+<section id="notices" hidden>
+<!--BOARD-->
+<div id="offline"><h1>公告追蹤</h1><p>這是離線媒合版。若要查看六個來源的最新公告，在專案資料夾執行「更新公告.cmd」或「python watch.py」，再開啟 index.html。</p><p>公告只在手動執行時更新，個人條件不會傳送給公告網站。</p></div>
+<!--END-BOARD-->
+</section>
+</main>
+<script src="matching.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
