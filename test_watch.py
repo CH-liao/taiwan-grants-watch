@@ -143,6 +143,18 @@ class WatchTests(unittest.TestCase):
             state = compare(state, {"fund": [dict(row, body="已延期，另行通知")]}, NEXT)
             self.assertNotIn("2026-12-26 12:30", render(state))
 
+    def test_conflict_references_apply_only_to_the_reviewed_notice(self):
+        row = dict(self.notice, body="詳附件")
+        key = sha256("\n".join(row[f] for f in ("url", "title", "published", "body")).encode()).hexdigest()[:16]
+        with patch.dict("report.SUPPLEMENTS", {key: ("兩份文件的年度不同", [])}), \
+                patch.dict("report.REFERENCES", {key: [("查核時的要點", URL)]}):
+            page = BeautifulSoup(render(compare({}, {"fund": [row]}, FIRST)), "html.parser")
+            self.assertIn("verify", page.article["data-groups"].split())
+            self.assertIn("兩份文件的年度不同", page.article.text)
+            self.assertIn("查核時的要點", page.article.text)
+            revised = compare({}, {"fund": [dict(row, body="期限另行通知")]}, NEXT)
+            self.assertNotIn("查核時的要點", render(revised))
+
     def test_last_edit_survives_unmodified_refresh(self):
         updated = dict(self.notice, body="申請截止：116年1月22日")
         state = compare(self.base, {"fund": [updated]}, NEXT)

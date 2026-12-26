@@ -362,3 +362,40 @@ test('主辦單位收件途徑、名額、幣別及上限', () => {
     "cycu-env-env":/15,000/,"cycu-env-hui":/25,000/};
   for(const [id,pattern] of Object.entries(amounts)) assert.match(rows[id].amount,pattern,id);
 });
+
+test('115 學年跨校推薦分開標示校內收件和基金會郵戳日', () => {
+  const id='dept-1006-89-2';
+  for (const [school,major] of [['u0003','公共事務研究所'],['u0013','政治學系'],['u1001','行政管理暨政策學系'],['u0017','公共行政暨政策學系'],['u1003','政治學系']]) {
+    const p={school,major,level:'master'};
+    const row=award(id,p,'2026-09-10 08:00');
+    assert.equal(row.referral,school);
+    assert.equal(row.status,'maybe');
+    assert.equal(row.end,'2026-09-30');
+    assert.match(row.note,/9\/23.*9\/24/);
+    assert.equal(status(id,p,'2026-10-01 00:00'),'closed');
+  }
+  assert.ok(!inScope(award(id),'department','u0015','電機與機械科技學系技職行政管理碩士在職專班'));
+});
+
+test('當期收件、在職專班及衝突學制依各校文件處理', () => {
+  const nchu={school:'u0006',major:'資料科學與資訊計算研究所',level:'master'};
+  for(const id of ['nchu-math-jen','nchu-math-root']){
+    assert.equal(status(id,nchu,'2026-09-18 16:59'),'maybe');
+    assert.equal(status(id,nchu,'2026-09-18 17:00'),'closed');
+  }
+  const p={school:'u1R07',level:'master',citizen:'yes'};
+  assert.equal(status('ttcs-aid',{...p,mode:'work'}),'no');
+  assert.equal(status('ttcs-aid',{...p,mode:'day',score:50}),'maybe');
+  assert.equal(status('ut-chen',{school:'u3002',level:'master'},'2026-09-10 12:00'),'maybe');
+  assert.equal(status('cycu-env-forest',{school:'u1004',level:'ba',year:'3'},'2026-09-20 12:00'),'no');
+  assert.match(award('ces-hong').amount,/學年共 10 萬/);
+});
+
+test('聯大及南應大失效連結改列歷年資料、系辦或同名公告清單', () => {
+  const {departmentNotices}=require('./resources.js');
+  const links=Object.values(departmentNotices).flat();
+  for(const [award,reason,path] of [['台伸營造','109 學年','447873861.pdf#page=7'],['冠軍建材','系辦','5357.php'],['同一戶子女獎學金','公告清單','56-1.php?Lang=zh-tw']]){
+    assert.ok(links.some(([label,url])=>label.includes(award)&&label.includes(reason)&&url.endsWith(path)));
+  }
+  assert.ok(!links.some(([,url])=>/arch\.nuu\.edu\.tw\/p\/412-1085-532[67]\.|admissions\.tut\.edu\.tw\/p\/404-1084-46144\./.test(url)));
+});

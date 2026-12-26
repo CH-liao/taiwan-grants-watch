@@ -319,7 +319,10 @@ function card(row){
     list.append(label);
   }
   more.append(evidence(row),create("strong","申請前逐項確認"),list,create("p",row.note));
-  if(row.id==="youth")more.append(external("https://www.yda.gov.tw/upload/plan/file/809a306e-c8f5-4bc3-b67c-89b6f9d525de.pdf#page=1","116 年計畫第四點"),"　",external("https://ycnp.yda.gov.tw/default/index/faq.basic","青年署申請問答"));
+  if(row.id==="youth")more.append(external("https://www.yda.gov.tw/upload/plan/file/809a306e-c8f5-4bc3-b67c-89b6f9d525de.pdf#page=1","116 年計畫第四點"),"　",external("https://ycnp.yda.gov.tw/default/index/faq.basic","青年署申請問答"),"　",external("https://www.moe.gov.tw/News_Content.aspx?n=9E7AC85F1954DDA8&s=B95AA0796C21905F","教育部新聞稿"));
+  if(row.id==="ttcs-aid")more.append(external("https://drive.google.com/drive/folders/1bsZ7vYfDyUW1Q_DvT299rjuT3d6JBabx","南神申請表"),"　",external("https://drive.google.com/drive/folders/1PQLf5nV4CKFfmNcf7FcS9eCmCpgWIjfg","115 學年教育部來函及計畫"));
+  if(row.id==="ut-chen")more.append(external("https://service.utaipei.edu.tw/var/file/34/1034/img/1295/159774019.pdf","陳校長榮華獎學金實施要點"));
+  if(row.id.startsWith("ces-"))more.append(external("https://www.ces.edu.tw/wp-content/uploads/2026/10/獎助學金表格（115上）.pdf","115 上申請表"),"　",external("https://www.ces.edu.tw/wp-content/uploads/2026/06/中華福音神學研究學院神學生實習助學金與獎助學金設置要點1150508行.pdf#page=2","設置要點第五條"));
   if(row.id.startsWith("ind-"))more.append(external("https://www.gov.tw/News_Content_2_370175","申辦與文件說明"));
   update();
   box.append(foot,more);
