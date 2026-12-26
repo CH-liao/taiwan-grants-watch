@@ -1,9 +1,10 @@
 "use strict";
 const $ = id=>document.getElementById(id);
 const groups = [
-  ["就學與戶籍", "level year school major city resident score incomeStatus citizen mode"],
-  ["成績與獎懲", "passed conduct clean rank annualConduct"],
-  ["經濟與身分", "hardship special indigenous disability income eligible otherAward funded"],
+  ["", "school major level year"],
+  ["戶籍與就學", "city resident citizen mode"],
+  ["成績與獎懲", "score conduct passed clean rank annualConduct"],
+  ["經濟與身分", "incomeStatus hardship special indigenous disability income eligible otherAward funded"],
   ["青領與海外留學", "youth116 youthExcluded plan masterRoute doctorate"]
 ];
 const statusNames = {all:"全部",match:"初步相符",maybe:"待確認",no:"條件不符",closed:"已截止",saved:"收藏"};
@@ -17,7 +18,6 @@ const catalog=evaluate({},taipeiNow());
 const campuses=new Set(catalog.map(row=>row.school).filter(Boolean));
 const batchSize=12;
 let limit=batchSize;
-$("edition").append(create("strong",campuses.size)," 所大專校院　／　",create("strong",catalog.length)," 項獎助方案");
 let lastReference;
 function showReferences(school,major){
   const key=school+"/"+major;
@@ -30,7 +30,7 @@ function showReferences(school,major){
   const name=major && major!=="other"?major:"";
   const site=campus.sites[name];
   const notices=departmentNotices[site]||[];
-  $("linksTitle").textContent=notices.length?"另查系網公告與獎助連結（"+notices.length+"）":name?"另查系所獎助公告":"另查校網公告，選系可查系所連結";
+  $("linksTitle").textContent=notices.length?"系網公告與連結（"+notices.length+"）":name?"查系所公告":"查校網公告";
   const links=$("references");
   links.replaceChildren();
   if(site) links.append(external(site,"系所網站"));
@@ -58,7 +58,7 @@ function action(label,cls,fn) {
 function showChoice(key,value,label) {
   const control=$("f-"+key);
   control.value=value || "";
-  control.textContent=label || (key==="school"?"搜尋學校或選校別":"搜尋系所或科別");
+  control.textContent=label || (key==="school"?"搜尋學校":"搜尋系所");
   control.setAttribute("aria-label",fields[key][0]+"，"+control.textContent);
 }
 function updateChoices(school,major) {
@@ -71,7 +71,7 @@ function updateChoices(school,major) {
   showChoice("major",major,major && majors[major]);
   const notice=directory[school]?.notes?.[major];
   $("majorHint").textContent=notice ? notice+"。資格請依原簡章及入學年度確認。"
-    : "選校後可用系名、學程或招生分組搜尋。";
+    : "";
 }
 function choose(key) {
   const dialog=$("picker"), input=$("pickerQuery"), list=$("pickerList");
@@ -154,15 +154,18 @@ function choose(key) {
   dialog.showModal();
 }
 function setupForm() {
-  for(const [index,[name,keys]] of groups.entries()){
-    const group=create("details",undefined,"group");
-    group.open=index===0;
-    const inputs=create("div",undefined,"inputs");
-    group.append(create("summary",name),inputs);
+  for(const [name,keys] of groups){
+    const inputs=name?create("div",undefined,"inputs"):$("basic");
+    if(name){
+      const group=create("section");
+      group.append(create("h2",name),inputs);
+      if(keys.includes("incomeStatus")) group.append(create("p","所得採計人口因方案而異。若無法確定，請將所得留白。","sub"));
+      $("groups").append(group);
+    }
     for(const key of keys.split(" ")){
       const [caption,choices]=fields[key];
       if(key==="school" || key==="major"){
-        const label=create("label",caption,"wide");
+        const label=create("label",caption);
         const button=action("","picker",()=>choose(key));
         button.id="f-"+key;
         button.setAttribute("aria-haspopup","dialog");
@@ -177,7 +180,7 @@ function setupForm() {
         }
         continue;
       }
-      const label=create("label",caption,caption.length>7||["income","disability","eligible","plan"].includes(key)?"wide":"");
+      const label=create("label",caption,caption.length>7||["income","disability","eligible","plan","rank"].includes(key)?"wide":"");
       const control=create(typeof choices==="number"?"input":"select");
       control.name=key;
       control.id="f-"+key;
@@ -191,8 +194,6 @@ function setupForm() {
       label.append(control);
       inputs.append(label);
     }
-    if(index===2) group.append(create("p","所得採計人口因方案而異。若無法確定，請將所得留白。","sub"));
-    profile.append(group);
   }
   profile.onsubmit=e=>e.preventDefault();
   updateChoices("","");
@@ -255,7 +256,7 @@ function evidence(row) {
       const key=row.needs[0];
       line.append(action("補填條件","fill",()=>{
         const field=$("f-"+key);
-        field.closest("details").open=true;
+        if($("advanced").contains(field)) $("advanced").open=true;
         field.focus({preventScroll:true});
         field.scrollIntoView({block:"center"});
       }));
@@ -344,6 +345,8 @@ function card(row){
 function render(keepLimit=false){
   if(!keepLimit) limit=batchSize;
   const data=profileData(), now=taipeiNow();
+  const count=Object.keys(data).filter(key=>$("groups").contains($("f-"+key))).length;
+  $("filled").textContent=$("remember").checked?" · 已開啟記憶":count?" · 已填 "+count+" 項":" · 成績、戶籍、身分";
   const invalid=profile.querySelector(":invalid");
   $("invalid").hidden=!invalid;
   $("invalid").textContent=invalid?"成績請填 0 到 100。無效欄位將視為未填。":"";
@@ -355,7 +358,7 @@ function render(keepLimit=false){
   const mine=school && $("mine").checked;
   const countFor=scope=>catalog.filter(row=>inScope(row,scope,data.school,data.major)).length;
   $("coverage").textContent=school
-    ? school.name+" · "+(campuses.has(data.school)
+    ? (campuses.has(data.school)
       ? "校級 "+countFor("school")+" 項 · "+(data.major?"所選系所":"全校院系")+" "+countFor("department")+" 項"
       : "尚未收錄這所學校的獎助，仍可查政府方案。")
     : "";
@@ -379,7 +382,6 @@ function render(keepLimit=false){
   }
   const shown=rows.filter(row=>inTab(row,filterBy));
   $("rowCount").textContent=shown.length+" 項";
-  $("summary").textContent=(Object.keys(data).length?"選「資格與文件」看比對結果。":"選填學校與系所，可縮小查詢範圍。")+"申請前請核對當期公告。";
   const list=$("cards");
   list.replaceChildren(...shown.slice(0,limit).map(card));
   const more=$("moreGrants");
@@ -418,8 +420,8 @@ $("toNotices").onclick=()=>switchTab(true);
 $("search").oninput=()=>render();
 $("scope").onchange=()=>render();
 $("mine").onchange=()=>render();
-$("remember").onchange=e=>e.target.checked?persist():forget();
-$("jump").onclick=()=>{ $("resultTitle").focus(); $("results").scrollIntoView() };
+$("remember").onchange=e=>{e.target.checked?persist():forget();render(true)};
+$("jump").onclick=()=>{ $("advanced").open=false; $("resultTitle").focus(); $("results").scrollIntoView() };
 $("clear").onclick=()=>{
   if((saved.size||ready.size||Object.keys(profileData()).length||$("remember").checked) &&
      !confirm("清除所有條件、收藏、文件勾選與本機記錄？")) return;
