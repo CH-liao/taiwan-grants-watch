@@ -397,7 +397,14 @@ test('聯大及南應大失效連結改列歷年資料、系辦或同名公告�
   for(const [award,reason,path] of [['台伸營造','109 學年','447873861.pdf#page=7'],['冠軍建材','系辦','5357.php'],['同一戶子女獎學金','公告清單','56-1.php?Lang=zh-tw']]){
     assert.ok(links.some(([label,url])=>label.includes(award)&&label.includes(reason)&&url.endsWith(path)));
   }
-  assert.ok(!links.some(([,url])=>/arch\.nuu\.edu\.tw\/p\/412-1085-532[67]\.|admissions\.tut\.edu\.tw\/p\/404-1084-46144\./.test(url)));
+  for(const [,url] of links){
+    const {hostname,pathname}=new URL(url);
+    if(hostname==='arch.nuu.edu.tw'){
+      assert.ok(!pathname.startsWith('/p/412-1085-5326.') && !pathname.startsWith('/p/412-1085-5327.'),url);
+    }else if(hostname==='admissions.tut.edu.tw'){
+      assert.ok(!pathname.startsWith('/p/404-1084-46144.'),url);
+    }
+  }
 });
 
 test('學程和系科依學制顯示，歷年班別保留異動提示', () => {
