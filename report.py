@@ -7,6 +7,8 @@ from html import escape as h
 from pathlib import Path
 from string import Template
 
+from bs4 import BeautifulSoup
+
 from sources import SOURCES, allowed_url
 
 LABELS = {"base": "", "new": "新增", "changed": "有修改", "same": "", "missing": "已離開清單"}
@@ -131,7 +133,7 @@ def render(state):
         script = (base / filename).read_text(encoding="utf-8")
         shell = shell.replace(f'<script src="{filename}"></script>', f"<script>\n{script}\n</script>")
     # Only trust scripts from the bundled files, never from announcement data.
-    trusted = re.findall(r"<script>(.*?)</script>", template + shell, re.S)
-    hashes = " ".join("'sha256-" + b64encode(sha256(s.encode()).digest()).decode() + "'" for s in trusted)
+    trusted = BeautifulSoup(template + shell, "html.parser").find_all("script", src=False)
+    hashes = " ".join("'sha256-" + b64encode(sha256(s.string.encode()).digest()).decode() + "'" for s in trusted)
     shell = shell.replace("script-src 'self' file:", "script-src " + hashes)
     return shell.split("<!--BOARD-->")[0] + board + shell.split("<!--END-BOARD-->")[1]

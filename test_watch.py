@@ -75,7 +75,10 @@ class WatchTests(unittest.TestCase):
         self.assertNotIn("<script>untrustedTitle()</script>", page)
 
     def test_offline_scripts_match_policy(self):
-        page = BeautifulSoup(render(self.base), "html.parser")
+        title = "<ScRiPt>unexpected()</ScRiPt>"
+        state = compare({}, {"fund": [dict(self.notice, title=title)]}, FIRST)
+        page = BeautifulSoup(render(state), "html.parser")
+        self.assertEqual(page.select_one("article h2").get_text(), title)
         policy = page.find("meta", attrs={"http-equiv": "Content-Security-Policy"})["content"]
         allowed = policy.split("script-src ", 1)[1].split(";")[0].split()
         scripts = page.find_all("script")
