@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>獎助指南｜個人化獎學金媒合</title>
+<meta name="description" content="依學制、戶籍、成績與經濟條件比對臺灣獎學金與補助，查看資格、申請期限、文件清單和官方原文。免登入，個人條件只在瀏覽器內處理。">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#18382f;--mid:#50695f;--green:#00624b;--rule:#d6e1d9;--gold:#f2c874;--paper:#f5f7f3;--muted:#edf4ef}
+body{margin:0;background:var(--paper);font:16px/1.6 "Microsoft JhengHei UI","PingFang TC",sans-serif;color:var(--ink);overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}button,select,input{color:inherit;font:inherit;min-width:0;accent-color:var(--green)}
+button,select,summary,input[type=checkbox]{cursor:pointer}button{border:0;background:none;padding:0}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #cc8530;outline-offset:3px}
+button:hover,summary:hover,a:hover{color:#007755}a{color:var(--green);text-underline-offset:4px}
+header{background:#0f3933;color:white}.wrap,main{max-width:1240px;margin:auto;padding:0 32px}
+.header,.horizontal,.split,.programFoot,.selects,.top,.tools,.section,.intro,.tabs{display:flex;align-items:center;gap:12px}
+.header,.split,.programFoot,.top,.section,.intro{justify-content:space-between}
+.logo{font-size:20px;letter-spacing:2px;font-weight:800;display:flex;align-items:center;gap:10px}
+.header nav{display:flex;gap:28px}.header button{font-size:15px;color:#cde1da;padding:18px 2px 15px;border-bottom:3px solid transparent}
+.header button[aria-pressed=true]{color:#fff;border-color:var(--gold);font-weight:700}
+.header button:hover{color:var(--gold)}
+.intro{padding:28px 0 24px;gap:18px}.intro h1{font-size:clamp(26px,3vw,36px);letter-spacing:.02em;line-height:1.4}
+.intro p,.help,.sub,.section,.stamps,.top{font-size:14px;color:var(--mid)}
+.intro p{margin-top:6px}.intro svg{height:84px;max-width:26%}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:26px;align-items:start}
+aside,.grant,#notices article{background:#fff;border:1px solid var(--rule);border-radius:16px}
+aside{padding:19px 20px}aside h2,.results h2{font-size:20px}.textBtn{font-size:14px;color:var(--green);font-weight:700}
+.intake{margin:12px 0 16px;font-size:14px;color:#405b51}
+.examples{background:var(--muted);font-size:14px;color:#155b49;border-radius:8px;padding:8px 10px;width:100%;text-align:center;font-weight:700}
+.examples:hover{background:#dfefe5}
+.group{border-top:1px solid var(--rule);margin-top:14px}
+.group summary{font-weight:700;padding:13px 0 0;list-style:none}.group summary:after{content:"＋";float:right;font-weight:400;color:var(--mid)}
+.group[open] summary:after{content:"－"}.group summary::-webkit-details-marker{display:none}
+.inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.inputs label{font-size:14px;color:#304e43;font-weight:600;display:flex;flex-direction:column;justify-content:end}
+.wide{grid-column:1/-1}select,input:not([type=checkbox]){border:1px solid #bfcec5;border-radius:8px;padding:8px 10px;background:#fff;width:100%;min-height:41px;font-size:15px;font-weight:400}
+.inputs :is(input,select){margin-top:5px;color:var(--ink)}.inputs select:has(option:first-child:checked),input::placeholder{color:#607569}
+input:invalid{border-color:#ac3a24;background:#fff4f1}
+#invalid,.issue{color:#853222;font-size:14px;background:#fff0e9;padding:10px 12px;border-radius:7px;margin:10px 0}
+.privacy{margin-top:18px;border-top:1px solid var(--rule);padding-top:16px}.privacy label,.checklist label{display:flex;gap:8px;align-items:start;font-size:14px}
+input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:3px 0}
+.privacy p{margin:5px 0;font-size:13px;color:var(--mid)}
+#jump{display:none}
+.results{min-width:0}
+.results .split{gap:10px;margin:2px 0 14px;flex-wrap:wrap}
+.results .split input{width:min(49%,280px)}
+.tabs{gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button,#notices nav button{font-size:14px;font-weight:600;padding:8px 10px;border-radius:8px;text-align:center}
+.tabs button:not([aria-pressed=true]):hover,#notices nav button:hover{background:#e6eee8}
+.tabs button[aria-pressed=true],#notices nav button[aria-pressed=true]{background:var(--green);color:white}
+.tabs b,#notices nav b{font:600 13px system-ui;padding-left:4px}
+#summary{font-size:14px;margin:10px 0 14px;color:var(--mid)}
+.grant{margin-bottom:14px;padding:19px 22px 14px;position:relative;box-shadow:0 2px 4px #203c3004}
+.grant.match{border-color:#9ac6ad;box-shadow:inset 4px 0 #168466}
+.grant .bar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mid);margin-right:64px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;font-size:13px;font-weight:700;letter-spacing:.02em;padding:3px 9px;background:#e9f0f7;color:#345671;border-radius:6px}
+.match .badge{background:#dff4e8;color:#006343}.no .badge{background:#f8e9e4;color:#954124}.closed .badge{background:#eaece9;color:#515952}
+.saved{display:flex;align-items:center;gap:5px;color:#50695f;position:absolute;top:14px;right:12px;font-size:14px;padding:8px}
+.saved[aria-pressed=true]{color:#00634a;font-weight:700}
+.grant h3{font-size:21px;line-height:1.45;letter-spacing:.01em;margin:10px 0 3px}
+.money{font-weight:700;color:#006449;font-size:16px}.period{font-size:14px;color:var(--mid);margin-top:5px}
+.reason{font-size:14px;line-height:1.7;background:#f3f6f3;border-radius:8px;margin:12px 0;padding:10px 13px}
+.reason p+p{margin-top:6px}.reason b{margin-right:10px}.reason .yes b{color:#00634a}.reason .missing b{color:#855600}.reason .bad b{color:#973526}
+.programFoot{font-size:14px;gap:8px;flex-wrap:wrap}.programFoot button{font-weight:700;color:var(--green);padding:4px 0}
+#matches .programFoot a{font-weight:700;text-decoration:none}
+.more{border-top:1px dashed var(--rule);margin:10px 0 5px;padding-top:12px}
+.more p{font-size:14px;color:var(--mid);margin-top:8px}.more strong{font-size:15px}
+.checklist{display:grid;gap:7px;margin:9px 0 14px}.checklist input:checked+span{color:#586d60;text-decoration:line-through}
+.fill{font-size:14px;margin-left:8px;text-decoration:underline;text-underline-offset:3px;color:#126348;font-weight:700}
+.empty{padding:36px 12px;text-align:center;border:1px dashed #acbdb1;border-radius:12px;background:white}
+.empty p{margin:8px 0}.empty button{font-weight:700;color:var(--green)}
+#notices{padding:26px 0}#notices h1{font-size:30px}#notices summary{cursor:pointer;font-size:14px;font-weight:bold}
+#notices details{font-size:14px;margin-top:10px}#notices li span{margin-left:10px;color:var(--mid)}
+#notices nav{display:flex;gap:5px;flex-wrap:wrap}.tools{margin:20px 0 12px}.tools select{max-width:38%}
+.section{margin:14px 0;flex-wrap:wrap}.section b{color:var(--ink)}#notices article{margin:12px 0;padding:16px 20px}
+.top a{white-space:nowrap}.top em{color:#743600;margin-right:10px;font-style:normal}
+#notices article h2{font-size:19px;line-height:1.5;margin:8px 0}
+.deadline{background:#e9f5ed;font-size:14px;padding:10px 14px;border-radius:8px;margin-top:6px}
+.deadline b{font-size:16px}.deadline span{margin-left:6px}.past{color:#555d5b;background:#f0f2f0}.soon{background:#fff3d8}
+.old,.check{color:#8b4524;font-size:14px}.add{color:#0e6f4d}
+footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font-size:13px;color:var(--mid)}
+@media(max-width:980px){.wrap,main{padding:0 20px}.layout{grid-template-columns:300px minmax(0,1fr);gap:16px}aside,.grant{padding:16px}.intro svg{max-width:20%}}
+@media(max-width:760px){.layout{display:block}.intro{padding:22px 0 16px}.intro svg{display:none}.header nav{gap:14px}.header button{padding:15px 0 12px;font-size:14px}.logo{font-size:17px;gap:6px;letter-spacing:0}.wrap,main{padding:0 14px}.logo svg{width:26px}.results{margin-top:22px;scroll-margin:14px}.inputs{column-gap:10px}#jump{display:block;background:var(--green);color:white;font-weight:bold;width:100%;padding:10px;border-radius:9px;margin-top:14px}.grant h3{font-size:19px}.tabs{gap:3px}.tabs button{padding:7px}.tools{align-items:stretch;flex-direction:column;gap:8px}.tools select{max-width:100%}#notices article{padding:15px}.saved{right:8px;top:10px}.results .split input{width:55%}}
+@media(max-width:380px){.inputs{grid-template-columns:1fr}.header nav{gap:7px}.logo svg{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap header">
+  <div class="logo"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 9Q10 8 16 13V31Q10 26 3 27Z" fill="#b4deca"/><path d="M33 9Q26 8 20 13V31Q26 26 33 27Z" fill="#f3c674"/><circle cx="18" cy="6" r="4" fill="#fcf3d8"/></svg>獎助指南</div>
+  <nav aria-label="主要功能"><button id="toMatch" aria-pressed="true">個人媒合</button><button id="toNotices" aria-pressed="false">公告追蹤</button></nav>
+</div></header>
+<main>
+<noscript>個人媒合需要 JavaScript，請開啟後重新整理。</noscript>
+<section id="matches">
+  <div class="intro">
+    <div><h1>找適合你的獎學金與補助</h1><p>選填就學條件，立即查看相符原因、申請期限和準備文件。資料只在這台裝置上處理。</p></div>
+    <svg viewBox="0 0 235 90" width="230" aria-hidden="true">
+      <circle cx="172" cy="41" r="38" fill="#fae7ac"/><path d="M14 80h213" stroke="#afc6b7" stroke-width="2"/>
+      <g stroke="#185444" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M55 65h115v14H55a7 7 0 0 1 0-14Z" fill="#e1f0e6"/><path d="M57 72h112" stroke="#8ab4a4"/>
+        <path d="M44 48h107a8 8 0 1 1 0 16H44z" fill="#f7c576"/><path d="M51 56h93" stroke="#b87c40"/>
+        <path d="M82 27v14Q109 60 139 41V27" fill="#248368"/><path d="m59 24 50-20 51 20-51 16z" fill="#125448"/>
+        <path d="m110 22 37 6v15" fill="none" stroke="#fada87"/><path d="m145 41-3 11h9l-2-11Z" fill="#fbd491"/>
+        <path d="M185 78q9-17 25-24m-25 24q0-17-8-27" fill="none"/>
+        <path d="M191 69q1-25 27-22-7 22-27 22Zm-7-4q-18-2-15-24 18 5 15 24Z" fill="#8fc4a1"/>
+      </g><path d="m29 21 3 9 8 3-8 3-3 8-3-8-9-3 9-3zM208 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ce8c35"/>
+    </svg>
+  </div>
+  <div class="layout">
+    <aside id="conditions" aria-label="個人條件">
+      <div class="split"><h2>我的條件</h2><button class="textBtn" id="clear">全部清除</button></div>
+      <p class="intake">無須填寫姓名或證號。不確定的欄位可留白，不會因此判定不符。</p>
+      <button class="examples" id="example">試填範例 · 臺中市大二學生</button>
+      <div id="invalid" role="alert" hidden></div>
+      <form id="profile" autocomplete="off"></form>
+      <div class="privacy"><label><input id="remember" type="checkbox" autocomplete="off">記住條件、收藏與勾選進度</label><p id="privacyText" role="status">預設不儲存。共用裝置請勿勾選。</p><p>勾選後，資料會以未加密的形式保留在瀏覽器中，同一網域下的其他專案也可能讀取。</p></div>
+      <button id="jump">查看媒合結果 ↓</button>
+    </aside>
+    <section class="results" id="results" aria-labelledby="resultTitle">
+      <div class="split"><h2 tabindex="-1" id="resultTitle">媒合結果</h2><input id="search" type="search" autocomplete="off" placeholder="搜尋方案或機關" aria-label="搜尋方案或機關"></div>
+      <div class="tabs" id="filters" role="group" aria-label="媒合狀態"></div>
+      <p id="summary" role="status"></p>
+      <div id="cards"></div>
+    </section>
+  </div>
+  <footer>非官方初篩工具　｜　資格規則核對於 2026/12/26。初步相符只代表通過列出的條件，仍須查閱當期簡章與校內期限。金額除特別標註外均為新臺幣。日期以臺灣時間顯示。</footer>
+</section>
+<section id="notices" hidden>
+  <h1>獎學金與補助公告</h1>
+  <p class="stamps">手動更新於 2026-12-26 13:57（臺灣時間）　·　6 / 6 個來源更新成功　·　與各來源上次成功讀取的內容比對</p>
+  <details><summary>查看來源與追蹤範圍</summary>
+   <ul><li><a href="https://www.edu.tw/scholarshipinfo/Default.aspx" target="_blank" rel="noopener noreferrer">教育部接受捐助獎學基金會 ↗</a> <span>10 則　2026-12-26 13:57</span></li><li><a href="https://depart.moe.edu.tw/ED2500/News.aspx?n=C4199356E3388C7E&amp;sms=3565DBA474509F79" target="_blank" rel="noopener noreferrer">教育部留學獎學金 ↗</a> <span>1 則　2026-12-26 13:57</span></li><li><a href="https://www.edu.tw/News22.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F" target="_blank" rel="noopener noreferrer">教育部各司處補助 ↗</a> <span>20 則　2026-12-26 13:57</span></li><li><a href="https://www.yda.gov.tw/docList.aspx?uid=30327&amp;pid=58" target="_blank" rel="noopener noreferrer">青年署補助 ↗</a> <span>3 則　2026-12-26 13:57</span></li><li><a href="https://ycnp.yda.gov.tw/default/index/announcement.list" target="_blank" rel="noopener noreferrer">青年生涯領航計畫 ↗</a> <span>6 則　2026-12-26 13:57</span></li><li><a href="https://www.nstc.gov.tw/folksonomy/rfpList?l=ch" target="_blank" rel="noopener noreferrer">國科會計畫徵求 ↗</a> <span>18 則　2026-12-26 13:57</span></li></ul>
+   <p>追蹤各清單首頁。青領計畫限系統公告、申請及配套。國科會比對列表摘要與徵求期間。留學獎學金只比對簡章日程表中的截止欄位，其他來源未解析附件內文。</p>
+   <p>另外查詢 <a target="_blank" rel="noopener noreferrer" href="https://www.edu.tw/helpdreams/Grants.aspx?n=11EFF33070D6DF4B&amp;sms=931FF851D2FB2128">圓夢助學網政府機關獎助學金 ↗</a>，這個入口未納入自動比對。</p>
+  </details>
+
+ 
+ 
+ <div class="tools">
+  <input id="query" type="search" placeholder="搜尋標題、機關或期限原句" aria-label="搜尋標題、機關或期限原句">
+  <select id="source" aria-label="選擇公告來源"><option value="">全部來源</option><option value="fund">教育部接受捐助獎學基金會</option><option value="study">教育部留學獎學金</option><option value="moe">教育部各司處補助</option><option value="yda">青年署補助</option><option value="youth">青年生涯領航計畫</option><option value="nstc">國科會計畫徵求</option></select>
+ </div>
+ <nav aria-label="公告篩選"><button data-tab="all" aria-pressed="true">全部 <b>58</b></button><button data-tab="student" aria-pressed="false">獎學金與青領 <b>17</b></button><button data-tab="updated" aria-pressed="false">新增與修改 <b>0</b></button><button data-tab="soon" aria-pressed="false">30 天內到期 <b>13</b></button><button data-tab="open" aria-pressed="false">期限未過 <b>23</b></button><button data-tab="verify" aria-pressed="false">需核對 <b>27</b></button><button data-tab="expired" aria-pressed="false">期限已過 <b>8</b></button><button data-tab="stale" aria-pressed="false">舊資料 <b>0</b></button></nav>
+ <div class="section"><b role="status" id="count">顯示 58 則公告</b><span>剩餘天數以頁首更新時間計算。校內期限可能更早，請查官方原文。</span></div>
+ <section aria-label="公告列表"><article data-groups="all moe open soon" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-11-20</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=17A164790EF45400" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年「中小學新興科技輔助PBL跨域課程實施計畫及 沉浸科技導入素養導向教學實施計畫」徵件作業</h2><div class="deadline past"><div><b>2026-12-24 </b> <span>日期已過</span></div><div><strong>期限</strong> 一、申請學校依據本計畫徵件須知撰寫計畫申請書及經費表，並於115年12月24日前向所屬縣市政府教育局處提出申請(如所屬縣市另有規定，則依各縣市公告之日</div></div><div class="deadline live"><div><b>2027-01-11 </b> <span>還有 16 天</span></div><div><strong>期限</strong> 肆、申請時間：即日起至116年1月11日止(各縣市所轄學校請配合所屬縣市規定時間提交教學實施計畫書)</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/493bfc0d-8e62-4826-9982-3d208f60791c?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>【延長受理期限至116年1月11日】國科會工程處『116年度前瞻研究驅動之設備研發計畫』徵求公告</h2><div class="deadline live"><div><b>2027-01-11 </b> <span>還有 16 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年11月4日至 116年1月11日</div></div></article><article data-groups="all moe open soon" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-12-09</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=3ABBDC07D4621B75" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年教育基金會終身學習圈申請文件(115.12.8臺教社(三)字第1152403634號函)</h2><div class="deadline live"><div><b>2027-01-12 </b> <span>還有 17 天</span></div><div><strong>期限</strong> 申請期間組長計畫：115年12月8日至116年1月12日</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/b4e0e898-579f-4338-a8d8-a2796a3eecf5?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>國科會同步徵求2027年歐盟「促進歐洲健康研究領域（ERA4Health : NanoDiagNCD）」跨國多邊合作計畫，申請期限至2027年1月19日（12：00 CET）</h2><div class="deadline live"><div><b>2027-01-19 </b> <span>還有 24 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年12月16日至 116年1月19日</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/b1e90825-225f-46cd-8f53-36560b848298?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年度優秀年輕學者研究計畫徵求公告</h2><div class="deadline live"><div><b>2027-01-21 </b> <span>還有 26 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年11月3日至 116年1月21日</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/a22a1727-07a2-4063-a413-6c2111a28b02?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年度青穗計畫徵求公告</h2><div class="deadline live"><div><b>2027-01-21 </b> <span>還有 26 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年11月3日至 116年1月21日</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/d3f257c3-a02c-4bfd-bcd1-a9488a3d728a?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>國科會116年度特約研究計畫補助案【截止日期延長至116年1月21日】</h2><div class="deadline live"><div><b>2027-01-21 </b> <span>還有 26 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年11月3日至 116年1月21日</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/c8d1b079-d884-4df2-be6e-59a72a597ed7?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>國科會116年度專題研究計畫補助案【截止日期延長至116年1月21日】</h2><div class="deadline live"><div><b>2027-01-21 </b> <span>還有 26 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年11月3日至 116年1月21日</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/2bcd47cc-88c6-4e5c-b456-91e378068e9d?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>公開徵求116年度「科普活動計畫」(截止日期延長至116年1月21日)</h2><div class="deadline live"><div><b>2027-01-21 </b> <span>還有 26 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年9月24日至 116年1月21日</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/789bce9f-9536-4425-bd08-c0359614f997?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>【延長受理期限至116年1月21日】國科會工程處116年度「工程科技中堅躍升研究計畫」徵求公告</h2><div class="deadline live"><div><b>2027-01-21 </b> <span>還有 26 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年10月29日至 116年1月21日</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/24cc264b-3285-40e5-a0a4-edcf97c02c8f?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>【延長受理期限至116年1月21日】國科會工程處116年度學門主題式計畫「矽光子/共封裝光學與智慧自動化技術之整合與開發」及「次世代AI 資料中心之高性能電源轉換與系統管理技術」徵求公告</h2><div class="deadline live"><div><b>2027-01-21 </b> <span>還有 26 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年10月2日至 116年1月21日</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/c94bcd71-d6bf-4867-bce2-ceb1a95417d5?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年度第1期產學合作研究計畫補助案徵求公告【延長受理期限至116年1月21日】</h2><div class="deadline live"><div><b>2027-01-21 </b> <span>還有 26 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年11月13日至 116年1月21日</div></div></article><article data-groups="all nstc open soon" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/efa78975-1cd6-4202-8e28-dd51dd213879?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>【延長受理期限至116年1月25日】「臺灣運動文化研究專案計畫」（第2期）徵求公告</h2><div class="deadline live"><div><b>2027-01-25 </b> <span>還有 30 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年9月24日至 116年1月25日</div></div></article><article data-groups="all nstc open" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/115e95e0-a959-4fdc-b661-b1dd175b4705?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>【線上系統延後至115年12月24日開放申請】116年度人文學及社會科學學術性專書寫作及經典譯注計畫</h2><div class="deadline live"><div><b>2027-01-29 </b> <span>還有 34 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年12月2日至 116年1月29日</div></div></article><article data-groups="all nstc open" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/1f72e5a8-dc1e-440b-a9c0-ee9a9a850613?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>公開遴選 2027 年及2028年歐盟大型儀器培訓計畫(HERCULES)博士生/博士後學員</h2><div class="deadline live"><div><b>2027-01-31 </b> <span>還有 36 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年12月1日至 116年1月31日</div></div></article><article data-groups="all study student open" data-source="study">
+      <div class="top"><div>教育部留學獎學金　發布 2026-12-24</div><a href="https://ws.moe.edu.tw/001/Upload/7/relfile/10012/108485/0f85cc5b-af23-487c-a423-0ba49a17be20.pdf#page=3" target="_blank" rel="noopener noreferrer">簡章日程表 ↗</a></div>
+      <h2>116年留學獎學金甄試簡章</h2><div class="deadline live"><div><b>2027-02-03 12:00</b> <span>還有 39 天</span></div><div><strong>網路報名</strong> 【開放網路報名起訖時間】116年1月11日(一)上午8:30起至116年2月3日(三)中午12:00截止</div></div><div class="deadline live"><div><b>2027-03-12 17:00</b> <span>還有 76 天</span></div><div><strong>限入學許可補件</strong> 【入學許可主動補件期間】116年3月1日(一)上午8:30起至116年3月12日(五)下午5:00截止</div></div></article><article data-groups="all nstc open" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/44c3cd5b-ceee-4755-93e7-f5a185daf9f0?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年度「生技醫藥核心設施平台」計畫徵求公告</h2><div class="deadline live"><div><b>2027-02-22 </b> <span>還有 58 天</span></div><div><strong>徵求截止</strong> 徵求期間：即日起自 116年2月22日止</div></div></article><article data-groups="all nstc open" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/3ca2efc8-4d72-4805-8fcf-3b771f3a8faf?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>國科會工程處116年度「6G前瞻學術研發計畫(實驗網擴增)」徵求公告</h2><div class="deadline live"><div><b>2027-02-26 </b> <span>還有 62 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年12月17日至 116年2月26日</div></div></article><article data-groups="all youth student open" data-source="youth">
+      <div class="top"><div>青年生涯領航計畫　發布 2026-12-01</div><a href="https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=51" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年青年生涯領航計畫開放申請</h2><div class="deadline live"><div><b>2027-03-02 12:00</b> <span>還有 66 天</span></div><div><strong>期限</strong> 申請期間：115年12月1日中午12時至116年3月2日中午12時止</div></div></article><article data-groups="all nstc open" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/1ceea621-5754-4f68-a17c-cb2f2b159e43?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>國科會工程處116年「『淨零排放』基於2050淨零減碳之前瞻性科技開發與實踐規劃研究計畫」徵求公告</h2><div class="deadline live"><div><b>2027-03-05 </b> <span>還有 69 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年12月23日至 116年3月5日</div></div></article><article data-groups="all nstc open" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/a573753c-3f1f-4c19-af06-66c76fa0c1d5?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年度「性別與科技研究計畫」</h2><div class="deadline live"><div><b>2027-03-05 </b> <span>還有 69 天</span></div><div><strong>徵求截止</strong> 徵求期間：115年12月15日至 116年3月5日</div></div></article><article data-groups="all moe open" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-11-13</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=31DD99F341915507" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年度教育部補助社區大學專屬校區環境改善計畫</h2><div class="deadline live"><div><b>2027-03-19 </b> <span>還有 83 天</span></div><div><strong>期限</strong> (五)申請方式：請地方政府於116年3月19日（星期五）前，登入本部「補助計畫申請審查管理系統」（https://lle.moe</div></div></article><article data-groups="all yda open" data-source="yda">
+      <div class="top"><div>青年署補助　發布 2026-11-30</div><a href="https://www.yda.gov.tw/docDetail.aspx?uid=30327&amp;pid=58&amp;docid=69781" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年度「好政青年培力計畫」將自116年1月1日起受理申請，歡迎全國各高級中等學校踴躍提案申請。</h2><div class="deadline live"><div><b>2027-10-31 </b> <span>還有 309 天</span></div><div><strong>期限</strong> （二）申請方式：自116年1月1日起至10月31日止前受理申請，另將視預算實際核撥情形，得於本署網站公告提前截止</div></div></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-12-24</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=BC6098A92567D34F" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>次世代通訊主題式跨層次系統整合教學聯盟計畫徵件須知</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-12-16</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=98AEBAFFC8AD162F" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>教育部116年補助辦理中小學數位素養教育相關推廣計畫</h2><p class="check">有多個日期，請核對年份與適用項目。原文節錄「二、受理申請及補件截止日期分別為115年1月29日(星期五)及115年7月30日(星期五)下午5時」</p></article><article data-groups="all youth student verify" data-source="youth">
+      <div class="top"><div>青年生涯領航計畫　發布 2026-12-14</div><a href="https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=54" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>「115年度青年生涯領航計畫」第1次定期檢核複核結果公告</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-12-08</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=D716FB3B449C75E4" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>綠色工程跨域產學共創人才培育與教師發展計畫徵件須知</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all youth student verify" data-source="youth">
+      <div class="top"><div>青年生涯領航計畫　發布 2026-11-23</div><a href="https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=49" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>「115年度青年生涯領航計畫」第1次定期檢核結果公告</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-11-13</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=E96BCCBB2B54DFB9" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>(116年)教育部補助辦理藝術教育活動</h2><p class="check">有多個日期，請核對年份與適用項目。原文節錄「（三）受理申請及補件截止日期分別為2月1日（星期一）（逢假日順延至當日）及8月2日（星期一）下午5時（逢假日順延至當日）」</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-11-13</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=8CB70CB8488F78FB" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年度補助社區大學、審查地方政府暨全國社區大學辦理社區大學業務獎勵申請、補助辦理社區大學促進公共參與特色議題3項計畫</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-11-04</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=FDAA4E852B992464" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>「教育部補助推展家庭教育實施要點」之民間團體補助申請</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-11-02</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=72537DC2F6DA8F0F" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116-117年度教育部補助各直轄市、縣（市）政府新住民學習中心實施計畫</h2><div class="deadline past"><div><b>2026-10-15 </b> <span>早於發布日，請核對</span></div><div><strong>期限</strong> （一）直轄市及縣（市）政府於115年10月15日前（實際日期以本部公文通知為準）備妥相關申請文件，以公文送達本部，以利後</div></div></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-11-02</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=1BC611DD65EBF459" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116-117年度教育部補助各直轄市、縣（市）政府推展家庭教育實施計畫</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-10-29</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=55B46C68F683B2E7" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>(116年)補助終身學習機構辦理終身學習課程</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all youth student verify" data-source="youth">
+      <div class="top"><div>青年生涯領航計畫　發布 2026-10-29</div><a href="https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=46" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>★★【重要通知】★★第一期定期檢核注意事項提醒</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all yda verify" data-source="yda">
+      <div class="top"><div>青年署補助　發布 2026-10-28</div><a href="https://www.yda.gov.tw/docDetail.aspx?uid=30327&amp;pid=58&amp;docid=69755" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>「iYouth voice」青年國際發聲及蹲點研習計畫-修正公告</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-10-20</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=7818E0152EFF1D5D" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>(116年度)教育部補助本國語文教育活動實施要點</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-10-14</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=C15615B09FB6B5F5" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>「教育部補助辦理終身學習活動實施要點」之補助民間團體推動終身學習或社區教育計畫</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-10-02</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=4A9622329D5AFCE1" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>(116年)補助辦理社會童軍教育活動計畫</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe verify" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-09-22</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=A1F57F21C8E92351" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>各學年度東協南亞紐澳學生在臺大專校院留學研習人數統計</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all youth student verify" data-source="youth">
+      <div class="top"><div>青年生涯領航計畫　發布 2026-09-10</div><a href="https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=43" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年青年生涯領航計畫公告</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all fund student verify" data-source="fund">
+      <div class="top"><div>教育部接受捐助獎學基金會　發布 2026-03-06</div><a href="https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&amp;s=21B7CE3023C5A588" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>115學年財團法人感恩社會福利基金會_清寒優秀學生公益活動獎助學金、未來主人翁學生公益活動獎助學金、 護理人才獎助學金等申請辦法</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all fund student verify" data-source="fund">
+      <div class="top"><div>教育部接受捐助獎學基金會　發布 2026-02-13</div><a href="https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&amp;s=021BBF50C614A84F" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>114學年獎學金正取名單公告</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all fund student verify" data-source="fund">
+      <div class="top"><div>教育部接受捐助獎學基金會　發布 2025-04-10</div><a href="https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&amp;s=0EBB74BB626D5470" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>113學年度獎學金得獎名單</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all fund student verify" data-source="fund">
+      <div class="top"><div>教育部接受捐助獎學基金會　發布 2025-03-12</div><a href="https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&amp;s=41D8261460846CBB" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>財團法人感恩社會福利基金會114學年新設立「護理人才獎學金」</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all fund student verify" data-source="fund">
+      <div class="top"><div>教育部接受捐助獎學基金會　發布 2025-02-12</div><a href="https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&amp;s=51897090690BFCF2" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>114學年財團法人感恩社會福利基金會獎助學金申請辦法及Q&amp;A</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all fund student verify" data-source="fund">
+      <div class="top"><div>教育部接受捐助獎學基金會　發布 2025-01-22</div><a href="https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&amp;s=9EC90DDC85C68293" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>113學年獎學金正取名單公告</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all yda verify" data-source="yda">
+      <div class="top"><div>青年署補助　發布 2024-11-25</div><a href="https://www.yda.gov.tw/docDetail.aspx?uid=30327&amp;pid=58&amp;docid=58694" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>大專校院學生會培力及校園行動補助作業須知-修訂公告</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all fund student verify" data-source="fund">
+      <div class="top"><div>教育部接受捐助獎學基金會　發布 2024-04-09</div><a href="https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&amp;s=7FE1E89C5E81C36C" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>113學年財團法人感恩社會福利基金會獎助學金申請辦法及Q&amp;A</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all nstc verify" data-source="nstc">
+      <div class="top"><div>國科會計畫徵求　依官網徵求期間</div><a href="https://www.nstc.gov.tw/folksonomy/rfpDetail/08b0dbce-cfa0-4de8-b9f2-8dcd032aeb70?l=ch" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>本會與經濟部及數位發展部共同推動之「大南方新矽谷推動方案」116年度智慧雨林產業創生補助計畫-智慧製造領域、智慧商業服務領域及健康照護領域申請須知公告</h2><p class="check">未能確認截止日，請查看原文及附件</p></article><article data-groups="all moe expired" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-11-17</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=F7538FDFF4606519" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>「高等教育深耕計畫第二期主冊專章-資安強化」補助資訊公告</h2><div class="deadline past"><div><b>2026-11-30 </b> <span>日期已過</span></div><div><strong>期限</strong> 二、申請期限：五年期計畫採2+3形式辦理，115年未重新辦理徵件審查，請學校於115年11月30日前提送成果報告</div></div></article><article data-groups="all moe expired" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-11-05</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=6458CE4ED9E2BA1D" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>公告補助-116年度大專校院教學實踐研究計畫</h2><div class="deadline past"><div><b>2026-12-22 </b> <span>日期已過</span></div><div><strong>期限</strong> (二)申請期間：115年11月23日至115年12月22日</div></div></article><article data-groups="all moe expired" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-10-23</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=BE152AEBC9F6CB48" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>教育部116年度補助各級公私立學校「智慧化淨零永續校園推動計畫」</h2><div class="deadline past"><div><b>2026-11-30 </b> <span>日期已過</span></div><div><strong>期限</strong> 1.申請期間：採線上申請，自115年10月28日至115年11月30日止</div></div></article><article data-groups="all moe expired" data-source="moe">
+      <div class="top"><div>教育部各司處補助　發布 2026-10-08</div><a href="https://www.edu.tw/News_Content.aspx?n=8DA931302D1852A3&amp;sms=F87394FD43CD901F&amp;s=908505D194947809" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>116年度高教深耕計畫就學協助機制(附錄一)</h2><div class="deadline past"><div><b>2026-11-13 </b> <span>日期已過</span></div><div><strong>期限</strong> 申請期間：115年10月6日至115年11月13日</div></div></article><article data-groups="all fund student expired" data-source="fund">
+      <div class="top"><div>教育部接受捐助獎學基金會　發布 2026-08-18</div><a href="https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&amp;s=5906A0432F689FB4" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>115學年度獎學金自9月1日至9 月30日受理，請同學於學校規定期限前提出申請，並請各校審核後，於9月30日前(郵戳為憑)發文檢送申請案及email彙整之申請清...</h2><div class="deadline past"><div><b>2026-09-30 </b> <span>日期已過</span></div><div><strong>學校送件，學生請另查校內期限</strong> 請學校於申請表加蓋學校印信後，以公文於115年9月30日（星期三）前發文檢送申請案，郵戳為憑，逾期不受理</div></div></article><article data-groups="all youth student expired" data-source="youth">
+      <div class="top"><div>青年生涯領航計畫　發布 2026-07-30</div><a href="https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=42" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>【公告】開放參與115年計畫青年申請保留學籍</h2><div class="deadline past"><div><b>2026-09-30 </b> <span>日期已過</span></div><div><strong>期限</strong> 如果你確定繼續執行計畫，且已錄取大專校院，請在115年9月30日(星期三)前到系統申請保留學籍，本署確認申請的資料無誤後將會以公文通知錄取學校</div></div></article><article data-groups="all fund student expired" data-source="fund">
+      <div class="top"><div>教育部接受捐助獎學基金會　發布 2025-08-04</div><a href="https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&amp;s=A672F9DBEACF986F" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>114學年度獎學金自114年9月1日至9 月30日受理，請學校於截止日前(郵戳為憑)，發文檢送申請案，並email彙整之申請清單電子檔。</h2><div class="deadline past"><div><b>2025-09-30 </b> <span>日期已過</span></div><div><strong>學校送件，學生請另查校內期限</strong> 請學校於申請表加蓋學校印信後，以公文於114年9月30日（星期二）前發文檢送申請案，郵戳為憑，逾期不受理</div></div></article><article data-groups="all fund student expired" data-source="fund">
+      <div class="top"><div>教育部接受捐助獎學基金會　發布 2024-08-14</div><a href="https://www.edu.tw/scholarshipinfo/News_Content.aspx?n=92595E79F6691A2F&amp;s=00A8DE2D5DE10339" target="_blank" rel="noopener noreferrer">官方原文 ↗</a></div>
+      <h2>113學年度獎學金自9月1日至9 月30日受理，請學校於截止日前(郵戳為憑)備文函送申請案</h2><div class="deadline past"><div><b>2024-09-30 </b> <span>日期已過</span></div><div><strong>學校送件，學生請另查校內期限</strong> 請學校於113年9月30日（星期一）前備文函送，郵戳為憑，逾期不受理</div></div></article></section>
+ <div id="empty" hidden><p>沒有符合條件的公告</p><button id="reset">清除篩選</button></div>
+ <footer>非官方彙整，公告僅手動更新。公告離開首頁後保留最後紀錄，不代表已撤回。未列時刻的日期請向受理單位確認收件時間。</footer>
+<script>
+(()=>{
+const query=document.querySelector('#query'), source=document.querySelector('#source');
+const tabs=document.querySelectorAll('[data-tab]'), rows=document.querySelectorAll('#notices article');
+let current='all';
+function filter(){
+ let n=0;
+ const word=query.value.trim().toLowerCase();
+ for(const row of rows){
+  row.hidden=!(row.dataset.groups.split(' ').includes(current) &&
+   (!source.value||source.value===row.dataset.source) && row.textContent.toLowerCase().includes(word));
+  if(!row.hidden)n++;
+ }
+ document.querySelector('#count').textContent='顯示 '+n+' / '+rows.length+' 則公告';
+ document.querySelector('#empty').hidden=n!==0;
+}
+for(const button of tabs)button.onclick=()=>{
+ current=button.dataset.tab;
+ for(const t of tabs)t.setAttribute('aria-pressed',String(t===button));
+ filter();
+};
+query.oninput=source.onchange=filter;
+document.querySelector('#reset').onclick=()=>{query.value=source.value='';tabs[0].click()};
+filter();
+})();
+</script>
+
+</section>
+</main>
+<script>
+"use strict";
+
+// Option keys double as the accepted values for locally restored profiles.
+const yesNo = {yes:"是", no:"否"};
+const cities = "臺北市 新北市 桃園市 臺中市 臺南市 高雄市 基隆市 新竹市 嘉義市 新竹縣 苗栗縣 彰化縣 南投縣 雲林縣 嘉義縣 屏東縣 宜蘭縣 花蓮縣 臺東縣 澎湖縣 金門縣 連江縣".split(" ");
+const fields = {
+  level:["目前學制", {ba:"學士班",junior:"二專或五專後二年",master:"碩士班",phd:"博士班",high:"高中職",early:"五專前三年"}],
+  year:["目前年級", {first:"一上",later:"一下",2:"二年級",3:"三年級",4:"四年級",5:"五年級以上",extra:"延修"}],
+  school:["國內學校", {ntust:"國立臺灣科技大學", national:"其他國立學校", private:"私立學校", local:"直轄市或縣市立學校"}],
+  major:["就讀系所", {ee:"電機工程系所",other:"其他系所"}],
+  city:["戶籍縣市",Object.fromEntries(cities.map(c=>[c,c]))],
+  resident:["設籍已滿半年",yesNo],
+  score:["上學期平均",100],
+  incomeStatus:["政府認定家戶身分",{low:"低收入戶",mid:"中低收入戶",none:"皆非"}],
+  citizen:["中華民國國籍",yesNo],
+  mode:["修業方式",{day:"日間一般生",evening:"進修部",work:"在職專班"}],
+  passed:["上學期各科皆及格",yesNo],
+  conduct:["上學期操行分數",100],
+  clean:["上學期無曠課、記過，且警告未達三支",yesNo],
+  rank:["上學年班排前 30%",yesNo],
+  annualConduct:["上學年操行 ≥ 80 或 A−，且未受申誡或警告以上處分",yesNo],
+  hardship:["有導師開立的家境清寒或家庭變故證明",yesNo],
+  special:["特殊境遇家庭子女或孫子女（具有效證明）",yesNo],
+  indigenous:["具原住民身分",yesNo],
+  disability:["身障證明、手冊或鑑定",{self:"學生本人",parent:"父母或法定監護人",assessment:"僅有法定特教身障鑑定證明",none:"皆非"}],
+  income:["家庭年所得區間（新臺幣）",{a:"50 萬元以下",b:"逾 50 萬至 70 萬元",c:"逾 70 萬至 90 萬元",d:"逾 90 萬至 220 萬元",e:"逾 220 萬元"}],
+  eligible:["勵學獎學金的經濟不利資格",{a:"A 類｜具指定學雜費減免資格",b:"B 類｜符合助學金資格或校方認定經濟不利",none:"皆不符合"}],
+  otherAward:["已領其他公部門獎學金",yesNo],
+  funded:["享政府公費或校方全額負擔學雜費及食宿",yesNo],
+  youth:["高中職應屆畢（肄）業且未滿 22 歲",yesNo],
+  plan:["海外留學規劃",{phd:"海外實體博士班",master:"海外實體碩士班",none:"無此規劃"}],
+  masterRoute:["符合簡章碩士班例外（學群、國別或指定身分）",yesNo],
+  doctorate:["支領前已取得博士學位",yesNo]
+};
+
+function validProfile(raw) {
+  const profile = {};
+  for (const [key,[,options]] of Object.entries(fields)) {
+    const value = String(raw?.[key] ?? "").trim();
+    if (!value) continue;
+    if (typeof options === "number") {
+      if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) && Number(value)<=options) profile[key]=value;
+    } else if (Object.hasOwn(options,value)) profile[key]=value;
+  }
+  return profile;
+}
+
+function evaluate(raw, now, updates={}) {
+  const p=validProfile(raw);
+  // Unknown is distinct from a negative answer, including inside alternative routes.
+  const is=(key,...options)=>p[key]===undefined ? null : options.includes(p[key]);
+  const yes=key=>is(key,"yes"), no=key=>is(key,"no");
+  const atLeast=(key,min)=>p[key]===undefined ? null : Number(p[key])>=min;
+  const any=(...values)=>values.includes(true) ? true : values.includes(null) ? null : false;
+  const check=(key,text,value=yes(key))=>({key,text,value});
+  const remaining=(...keys)=>keys.find(key=>!p[key]);
+  const benefitCheck=check(remaining("otherAward","funded"),"另查政府獎學金及公費兼領限制",no("funded")&&no("otherAward")?true:null);
+  const firstTerm=p.year==="first";
+  const grade=n=>check("score","上學期平均至少 "+n+" 分",atLeast("score",n));
+  const aidScore=atLeast("score",60);
+  const exception=(!p.city||p.city==="臺東縣") && aidScore===false;
+  const campus=check("level","大專或研究所在學",is("level","junior","ba","master","phd"));
+  const college=check("level","二專、五專後二年或學士班",is("level","junior","ba"));
+  const ordinary=check("year","修業年限內",is("year","first","later","2","3","4","5"));
+  const afterFirst=check("year","非一年級上學期",is("year","later","2","3","4","5","extra"));
+  const localSchool=check("school","國立或教育部主管私校",is("school","ntust","national","private"));
+  const highPlus=check("level","高中職或大專以上",p.level ? true : null);
+  const citizen=check("citizen","具中華民國國籍");
+  const registered=check("city","在臺設有戶籍",p.city ? true : null);
+  const cityChecks=city=>[check("city","設籍"+city,is("city",city)),check("resident","設籍滿 6 個月")];
+  const means=check("incomeStatus","低收或中低收入戶",is("incomeStatus","low","mid"));
+  const poor=check("hardship","具導師清寒或變故證明");
+  const cleanAward=check("otherAward","未領其他公部門獎學金",no("otherAward"));
+  const selfPaid=check("funded","非公費或校方全額供給",no("funded"));
+  const regular=check("mode","日間或進修學制，非在職專班",is("mode","day","evening"));
+  const nativeScore=n=>firstTerm ? check(null,"新生須另核對高三上下學期成績",null) : grade(n);
+  const behavior=check("conduct","上學期操行至少 80 分",atLeast("conduct",80));
+  const ntust=check("school","臺科大在學",is("school","ntust"));
+  const native=check("indigenous","具原住民身分");
+  const cip="https://law.cip.gov.tw/LawContent.aspx?id=FL029068&media=print";
+  const cipDocs=["線上填表後列印、簽名或蓋章","含班排及班級人數的上學期成績單，新生依簡章備高中成績","查驗不到身分時補戶籍或低收、中低收入戶證明"];
+  const cipNote="獎、助學金限領一項，依名額審查。排除在職專班、推廣教育、空大等要點第 2 點所列學制。新生應另核對採計方式。";
+  const tuitionNote="同類政府減免原則擇一，重讀、轉學或雙重學籍請先向學校核對。";
+  const tuitionTime="依校方學雜費減免收件期";
+  const household="詳記事戶口名簿或近 3 個月內詳記事戶籍證明";
+  const programs=[
+    {
+      id:"merit",title:"大專校院清寒優秀學生勵學獎學金",agency:"教育部",amount:"A 類每月 8,000 元 · B 類每月 10,000 元",
+      url:"https://edu.law.moe.gov.tw/LawContent.aspx?id=GL002414",
+      rules:[citizen,check("level","專科或學士班",is("level","early","junior","ba")),check("year","二年級以上，非延修",is("year","2","3","4","5")),regular,
+        check("eligible","具 A 類或 B 類經濟不利資格",is("eligible","a","b")),check("rank","上學年班排前 30% 以內"),check("annualConduct","上學年操行與獎懲達標"),
+        benefitCheck],
+      period:"由學校審查，請查校內通知",docs:["先向學校確認是否須補交經濟資格與成績佐證"],
+      note:"A 類含特定學雜費減免資格，B 類含不利處境助學資格或校方認定。校方可提高標準。宗教研修、空大及軍警校院不適用。同質政府獎學金與公費有兼領限制。"
+    },
+    {
+      id:"private",title:"私立大專校院學雜費差額減免",agency:"教育部",amount:"每學期最高 17,500 元",
+      url:"https://www.edu.tw/helpdreams/cp.aspx?Create=1&n=12DCCAD47B49E27F",
+      rules:[college,citizen,ordinary,check("school","國內私立學校",is("school","private"))],
+      period:"註冊時由學校直接減免",docs:["核對繳費單上的減免金額，通常免申請"],
+      note:"進修學制按學分費 50% 計算，統一收費者比照日間學制。"+tuitionNote
+    },
+    {
+      id:"low",title:"低收入戶與中低收入戶學雜費減免",agency:"教育部",amount:"低收全免 · 中低收減免 60%",
+      url:"https://edu.law.moe.gov.tw/LawContent.aspx?id=GL000545",
+      rules:[highPlus,localSchool,ordinary,means],period:tuitionTime,
+      docs:["校方申請表","低收或中低收入戶證明，未檢附時由校方電子查驗"],
+      note:"依戶籍地政府認定，重修與補修費用除外。"+tuitionNote
+    },
+    {
+      id:"special",title:"特殊境遇家庭子女、孫子女學雜費減免",agency:"教育部",amount:"專科以上減免 60%",
+      url:"https://edu.law.moe.gov.tw/LawContent.aspx?id=GL001194",
+      rules:[highPlus,localSchool,ordinary,check("special","具有效特殊境遇家庭子女或孫子女資格")],period:tuitionTime,
+      docs:["校方申請書",household,"有效的特殊境遇家庭身分證明"],
+      note:"高中職依辦法第 5 條另計，重修及補修除外。單親身分不能直接代替證明。"+tuitionNote
+    },
+    {
+      id:"disability",title:"身心障礙學生及身障人士子女就學費用減免",agency:"教育部",amount:"按程度減免 40%、70% 或全額",
+      url:"https://edu.law.moe.gov.tw/LawContent.aspx?id=FL009158",
+      rules:[highPlus,check("disability","本人或家屬身障資格、法定特教鑑定",is("disability","self","parent","assessment")),
+        check("income","最近一年家庭所得不逾 220 萬元",is("income","a","b","c","d")),
+        ...(p.disability==="parent"?[ordinary,...(is("level","master","phd")?[regular]:[])]:[])],
+      period:tuitionTime,docs:["學校申請表",household,"身障證明、手冊或法定鑑定證明，依規定辦理電子查驗"],
+      note:"所得含分離課稅所得，計入人員依婚姻與家庭情形認定。本人和子女的延修及重補修規定不同，僅持法定特教鑑定證明者按輕度標準，請核對第 11 條。"+tuitionNote
+    },
+    {
+      id:"ind-award",title:"大專校院原住民學生獎學金",agency:"原民會",amount:"每學期 32,000 元",url:cip,
+      rules:[college,ordinary,native,nativeScore(70),selfPaid,regular],
+      period:"本期收件日請查原民會及校內公告",docs:cipDocs,note:cipNote
+    },
+    {
+      id:"ind-aid",title:"大專校院原住民學生助學金",agency:"原民會",amount:"一般 20,000 元 · 低收 30,000 元",url:cip,
+      rules:[college,ordinary,native,firstTerm?nativeScore(60):check(exception?remaining("city"):"score","上學期平均至少 60 分，蘭嶼雅美族另有例外",exception?null:aidScore),selfPaid,regular],
+      period:"本期收件日請查原民會及校內公告",docs:cipDocs,
+      note:"設籍蘭嶼鄉且具雅美族身分者另有一般助學金例外。中低收助學金 20,000 元，原則須服務 24 小時。"+cipNote
+    },
+    {
+      id:"taichung",title:"中等以上學校勤學優秀學生獎學金",agency:"臺中市",amount:"大專組每學期原則 3,000 元",
+      url:"https://law.taichung.gov.tw/LawContent.aspx?id=GL000891",
+      rules:[highPlus,...cityChecks("臺中市"),grade(80),check("passed","上學期各科及格"),cleanAward,
+        check(remaining("incomeStatus","hardship"),"低收、中低收或導師證明清寒",any(means.value,poor.value))],
+      period:"學校彙送 2/20–3/20、9/15–10/15",docs:["申請書","戶口名簿或戶籍謄本影本","校方查證造冊或導師證明","學校蓋章的上學期百分制成績單影本"],
+      note:"不受理個人直送，請提早向學校申請。研究所亦屬大專組，五專前三年屬高中組，每名原則 2,000 元。"
+    },
+    {
+      id:"tainan",title:"臺南市清寒優秀學生獎學金",agency:"臺南市",amount:"大專組每學期原則 5,000 元",
+      url:"https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=FL061007&media=print",
+      rules:[check("level","高中職、專科或學士",is("level","ba","junior","high","early")),...cityChecks("臺南市"),afterFirst,ordinary,
+        check("mode","日間一般生",is("mode","day")),p.level?grade(is("level","early","high")?75:80):check("level","依學制核對 75 或 80 分門檻",atLeast("score",75)===false?false:null),
+        check(remaining("incomeStatus","special","income"),"低收、中低收、特殊境遇或家庭年所得不逾 50 萬",any(means.value,yes("special"),is("income","a"))),
+        check("clean","上學期無曠課、記過，且警告未達三支"),benefitCheck],
+      period:"學校彙送 3/1–3/31、9/15–10/15",docs:["申請書與戶籍證明","前學期成績、出勤與獎懲紀錄","在學證明或學生證影本","經濟身分證明或最近年度所得資料清單"],
+      note:"高中職及五專前三年原則 3,000 元。實習、進修部與公費生等不適用。曾受警告、獲其他獎項者，請確認第 3、9 點及當期校規。"
+    },
+    {
+      id:"nantou",title:"南投縣清寒優秀學生獎學金（大專以上組）",agency:"南投縣",amount:"每學期 3,000 元",
+      url:"https://glrs.nantou.gov.tw/LawContent.aspx?id=GL000436&media=print",
+      rules:[campus,...cityChecks("南投縣"),afterFirst,regular,grade(80),behavior,cleanAward,
+        check("funded","非公費生",no("funded")||null),check(remaining("incomeStatus","hardship"),"低收或導師證明清寒",any(is("incomeStatus","low"),poor.value))],
+      period:"每學期由學校初審，請查校內期限",docs:["申請書","戶籍謄本或戶口名簿影本","成績單與學生證影本","低收入戶或導師證明，身障者另查應附資料"],
+      note:"此處只比對大專以上組，含碩博士。排除空大、在職進修、推廣學分班、實習生與學分費補助學生。"
+    },
+    {
+      id:"ee",title:"電機系所陳朝旺先生獎學金",agency:"臺科大",amount:"每名 20,000 元",
+      url:"https://sa.ntust.edu.tw/Scholarship_doc/A106-02Method.pdf",
+      rules:[ntust,check("major","電機工程系所",is("major","ee")),campus,check("mode","一般生",is("mode","day")),grade(70),behavior],
+      period:"每學期查學務處公告，當期名額待核對",docs:["申請書及自傳","前一學期成績單","依組別附清寒或競賽等證明"],
+      note:"依 111 年 11 月修正版，經費用完即止。包括碩、博士，學業也可採 GPA 2.44，系統只比對百分制。"
+    },
+    {
+      id:"ntust",title:"115 學年度不利處境助學金",agency:"臺科大",amount:"依學制與所得級距核定",
+      url:"https://student.ntust.edu.tw/p/405-1053-82565,c8425.php?Lang=zh-tw",
+      rules:[ntust,check("level","學士或碩博士",is("level","ba","master","phd")),citizen,registered,ordinary,...(is("level","master","phd")?[regular]:[]),...(is("level","ba","master")?[check("year","大學及碩士限四年內",is("year","first","later","2","3","4"))]:[]),check("income","年所得符合學制門檻",is("level","ba")?is("income","a","b","c"):is("level","master","phd")?is("income","a","b"):null)],
+      period:"本期 2026/09/01–10/08，郵寄看郵戳",end:"2026-10-08",
+      docs:["列印並簽名的申請表","本人及關係人詳記事戶籍資料，採戶口名簿時另附未異動查詢結果","有外籍關係人或上學期未修課者請核對附件"],
+      note:"本期學士年所得上限 90 萬，研究所 70 萬。另查利息、不動產、前學期 GP 1.7、新生例外及重複補助限制。不可套用到下學年。"
+    },
+    {
+      id:"youth",title:"116 年青年生涯領航計畫",agency:"青年署",amount:"計畫補助最高 28.5 萬元",
+      url:"https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=51",
+      rules:[registered,check("youth","高中職應屆畢（肄）業及未滿 22 歲")],
+      start:"2026-12-01 12:00",end:"2027-03-02 12:00",period:"請至青領計畫官網註冊",
+      docs:["確認身分及當期資格","依計畫系統填寫註冊及申請資料"],
+      note:"屬職場體驗、志願服務等探索補助，非一般在學獎學金。完整繳件項目依計畫網站為準。"
+    },
+    {
+      id:"study",title:"116 年教育部留學獎學金甄試",agency:"教育部",amount:"一般生每年 16,000 美元",
+      url:"https://ws.moe.edu.tw/001/Upload/7/relfile/10012/108485/0f85cc5b-af23-487c-a423-0ba49a17be20.pdf#page=3",
+      rules:[citizen,registered,check("plan","擬讀海外實體碩博士班",is("plan","phd","master")),
+        ...(p.plan==="master"?[check("masterRoute","符合簡章規定的碩士班例外")]:[]),check("doctorate","支領前尚無博士學位",no("doctorate"))],
+      start:"2027-01-11 08:30",end:"2027-02-03 12:00",period:"3 月 12 日僅限入學許可補件",
+      docs:["繳費證明及親簽報名表","學歷或考試資格證明","入學許可、在學證明或規定切結書","系所排名佐證及大學以上成績單","依簡章第七點補齊各類別其餘資料"],
+      note:"一般生原則限博士。碩士須符藝術、建築規劃設計、特定新南向國家或指定身分等例外。另查簡章第五點的年齡、學歷、入學與公費限制，排除中國大陸及港澳。"
+    }
+  ];
+
+  return programs.map(item=>{
+    const {rules,...row}=item;
+    const pass=[], missing=[], fail=[], needs=[];
+    for (const rule of rules) {
+      if (rule.value===true) pass.push(rule.text);
+      else if (rule.value===false) fail.push(rule.text);
+      else { missing.push(rule.text); if(rule.key && !p[rule.key]) needs.push(rule.key); }
+    }
+    if ((p.level==="early" && is("year","4","5")) || (p.school==="ntust" && is("level","high","early","junior"))) {
+      missing.push("學校、學制或年級不一致，請修正");
+    }
+    const alert=updates[item.id];
+    if (alert) { missing.push(alert); row.warning=alert; }
+    const closed=row.end && (row.end.length===10 ? now.slice(0,10)>row.end : now>=row.end);
+    const status=closed && !alert?"closed":fail.length?"no":missing.length?"maybe":"match";
+    return {...row,status,pass,missing,fail,needs,upcoming:Boolean(row.start && now<row.start)};
+  });
+}
+
+if(typeof module!=="undefined") module.exports={evaluate,fields,validProfile};
+
+</script>
+<script>
+"use strict";
+const $ = id=>document.getElementById(id);
+const groups = [
+  ["就學與戶籍", "level year school major city resident score incomeStatus citizen mode"],
+  ["成績與獎懲", "passed conduct clean rank annualConduct"],
+  ["經濟與身分", "hardship special indigenous disability income eligible otherAward funded"],
+  ["青領與海外留學", "youth plan masterRoute doctorate"]
+];
+const statusNames = {all:"全部",match:"初步相符",maybe:"待確認",no:"條件不符",closed:"已截止",saved:"收藏"};
+const saved = new Set(), ready = new Set(), expanded = new Set();
+const storageKey = "taiwan-grants-watch.profile.v1";
+const profile = $("profile");
+const alerts = Object.fromEntries(Array.from(document.querySelectorAll("[data-review]"),el=>[el.dataset.review,el.textContent]));
+const demo = {level:"ba", year:"2", school:"private", city:"臺中市", resident:"yes", score:"85", conduct:"82", passed:"yes", incomeStatus:"low", citizen:"yes", mode:"day", otherAward:"no", funded:"no"};
+let filterBy="all";
+
+function create(tag,text,cls) {
+  const n=document.createElement(tag);
+  if(text!==undefined) n.textContent=text;
+  if(cls) n.className=cls;
+  return n;
+}
+function action(label,cls,fn) {
+  const btn=create("button",label,cls);
+  btn.type="button";
+  btn.onclick=fn;
+  return btn;
+}
+function setupForm() {
+  for(const [index,[name,keys]] of groups.entries()){
+    const group=create("details",undefined,"group");
+    group.open=index===0;
+    const inputs=create("div",undefined,"inputs");
+    group.append(create("summary",name),inputs);
+    for(const key of keys.split(" ")){
+      const [caption,choices]=fields[key];
+      const label=create("label",caption,caption.length>7||["income","disability","eligible","plan"].includes(key)?"wide":"");
+      const control=create(typeof choices==="number"?"input":"select");
+      control.name=key;
+      control.id="f-"+key;
+      if(control.tagName==="SELECT"){
+        control.add(new Option("未填",""));
+        const ids=key==="year"?["first","later","2","3","4","5","extra"]:Object.keys(choices);
+        for(const id of ids) control.add(new Option(choices[id],id));
+      }else{
+        Object.assign(control,{type:"number",min:"0",max:String(choices),step:"any",placeholder:"0–100",inputMode:"decimal"});
+      }
+      label.append(control);
+      inputs.append(label);
+    }
+    if(index===0) group.append(create("p","學校與系所僅細分臺科大及電機系所。其他學校請選校別。","sub"));
+    if(index===2) group.append(create("p","所得採計人口因方案而異。若無法確定，請將所得留白。","sub"));
+    profile.append(group);
+  }
+  profile.onsubmit=e=>e.preventDefault();
+}
+function profileData(){
+  return validProfile(Object.fromEntries(new FormData(profile)));
+}
+function fill(data){
+  profile.reset();
+  for(const [key,value] of Object.entries(validProfile(data))) $("f-"+key).value=value;
+}
+function persist(){
+  if(!$("remember").checked) return;
+  try{
+    localStorage.setItem(storageKey,JSON.stringify({profile:profileData(),saved:[...saved],ready:[...ready]}));
+    $("privacyText").textContent="已保存在目前瀏覽器。取消勾選即可刪除。";
+  }catch{
+    $("privacyText").textContent="此環境無法儲存，請勿依賴記憶功能。";
+  }
+}
+function forget(){
+  $("remember").checked=false;
+  try{
+    localStorage.removeItem(storageKey);
+    $("privacyText").textContent="目前不儲存。共用裝置請勿勾選。";
+  }catch{
+    $("privacyText").textContent="無法存取儲存區。若曾記住資料，請另清除瀏覽器的網站資料。";
+  }
+}
+function restore(){
+  try{
+    const raw=localStorage.getItem(storageKey);
+    if(!raw) return;
+    const data=JSON.parse(raw);
+    if(!data.profile||!Array.isArray(data.saved)||!Array.isArray(data.ready)) throw Error();
+    fill(data.profile);
+    for(const id of data.saved) if(typeof id==="string") saved.add(id);
+    for(const id of data.ready) if(typeof id==="string") ready.add(id);
+    $("remember").checked=true;
+    $("privacyText").textContent="已讀取本機資料。取消勾選即可刪除。";
+  }catch{
+    $("privacyText").textContent="儲存區無法讀取，暫以不儲存模式使用。";
+  }
+}
+function taipeiNow(){
+  const parts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+  }).formatToParts(new Date()).map(t=>[t.type,t.value]));
+  return parts.year+"-"+parts.month+"-"+parts.day+" "+parts.hour+":"+parts.minute;
+}
+function evidence(row) {
+  const reason=create("div",undefined,"reason");
+  for(const [label,items,cls] of [["未達條件",row.fail,"bad"],["已符合",row.pass,"yes"],["待確認",row.missing,"missing"]]){
+    if(!items.length) continue;
+    const line=create("p",undefined,cls);
+    line.append(create("b",label),items.join("、"));
+    if(cls==="missing"&&row.needs.length){
+      const key=row.needs[0];
+      line.append(action("補填條件","fill",()=>{
+        const field=$("f-"+key);
+        field.closest("details").open=true;
+        field.focus({preventScroll:true});
+        field.scrollIntoView({block:"center"});
+      }));
+    }
+    reason.append(line);
+  }
+  return reason;
+}
+function external(href,label){
+  const a=create("a",label+" ↗");
+  a.href=href;
+  a.target="_blank";
+  a.rel="noopener noreferrer";
+  return a;
+}
+function card(row){
+  const box=create("article",undefined,"grant "+row.status);
+  box.id="grant-"+row.id;
+  const bar=create("div",undefined,"bar");
+  bar.append(create("span",statusNames[row.status],"badge"),row.agency);
+  const save=action(saved.has(row.id)?"★ 已收藏":"☆ 收藏","saved",()=>{
+    if(saved.has(row.id)) saved.delete(row.id); else saved.add(row.id);
+    persist();
+    render();
+    const next=$(box.id)?.querySelector(".saved")||$("resultTitle");
+    next.focus({preventScroll:true});
+  });
+  save.setAttribute("aria-pressed",String(saved.has(row.id)));
+  save.setAttribute("aria-label",save.textContent+" "+row.title);
+  let period=row.period;
+  if(row.warning) period="公告有異動或未能核對，請先確認當期收件時間";
+  else if(row.start) period=(row.upcoming?"尚未開始 · ":"")+row.start+" 至 "+row.end+"　"+period;
+  box.append(bar,save,create("h3",row.title),create("div",row.amount,"money"),create("p",period,"period"),evidence(row));
+  const foot=create("div",undefined,"programFoot");
+  const more=create("div",undefined,"more");
+  more.id="docs-"+row.id;
+  const button=action("","",()=>{
+    if(expanded.has(row.id)) expanded.delete(row.id); else expanded.add(row.id);
+    update();
+  });
+  button.setAttribute("aria-controls",more.id);
+  function update(){
+    const count=row.docs.filter((_,i)=>ready.has(row.id+":"+i)).length;
+    more.hidden=!expanded.has(row.id);
+    button.setAttribute("aria-expanded",String(!more.hidden));
+    button.textContent=(more.hidden?"＋ ":"− ")+"文件與注意事項　"+count+" / "+row.docs.length;
+  }
+  foot.append(button,external(row.url,"官方原文"));
+  const list=create("div",undefined,"checklist");
+  for(const [i,doc] of row.docs.entries()){
+    const key=row.id+":"+i;
+    const label=create("label"), check=create("input");
+    check.type="checkbox";
+    check.checked=ready.has(key);
+    check.onchange=()=>{
+      if(check.checked) ready.add(key); else ready.delete(key);
+      update(); persist();
+    };
+    label.append(check,create("span",doc));
+    list.append(label);
+  }
+  more.append(create("strong","申請前逐項確認"),list,create("p",row.note));
+  if(row.id.startsWith("ind-"))more.append(external("https://www.gov.tw/News_Content_2_370175","申辦與文件說明"));
+  update();
+  box.append(foot,more);
+  return box;
+}
+function render(){
+  const data=profileData(), now=taipeiNow();
+  const invalid=profile.querySelector(":invalid");
+  $("invalid").hidden=!invalid;
+  $("invalid").textContent=invalid?"成績請填 0 到 100。無效欄位將視為未填。":"";
+  const normalize=text=>text.toLowerCase().replaceAll("台","臺");
+  const text=normalize($("search").value.trim());
+  const rows=evaluate(data,now,alerts).filter(row=>
+    normalize([row.title,row.agency,row.amount,row.note,...row.pass,...row.fail,...row.missing].join(" ")).includes(text));
+  const rank={match:0, maybe:1, no:2, closed:3};
+  rows.sort((a,b)=>rank[a.status]-rank[b.status] || b.pass.length-a.pass.length || a.missing.length-b.missing.length ||
+    (a.end||"z").localeCompare(b.end||"z"));
+  const inTab=(r,key)=>key==="all"||(key==="saved"?saved.has(r.id):key===r.status);
+  for(const btn of $("filters").children){
+    btn.setAttribute("aria-pressed",String(btn.dataset.key===filterBy));
+    btn.querySelector("b").textContent=rows.filter(item=>inTab(item,btn.dataset.key)).length;
+  }
+  const shown=rows.filter(row=>inTab(row,filterBy));
+  const count=Object.keys(data).length;
+  $("summary").textContent=(count?"已填 "+count+" 項條件":"可先試填範例，或自行輸入條件")+"　·　顯示 "+shown.length+" 項　·　初篩不保證錄取或正在收件";
+  const list=$("cards");
+  list.replaceChildren(...shown.map(card));
+  if(!shown.length){
+    const empty=create("div",undefined,"empty");
+    empty.append(create("strong",filterBy==="saved"&&!text?"尚未收藏方案":"目前沒有符合篩選的方案"),
+      create("p","可查看全部方案與尚待確認的條件。"),action("顯示全部","",()=>{resetFilter();$("resultTitle").focus()}));
+    list.append(empty);
+  }
+}
+function resetFilter(){
+  filterBy="all"; $("search").value=""; render();
+}
+function switchTab(board){
+  $("matches").hidden=board;
+  $("notices").hidden=!board;
+  $("toMatch").setAttribute("aria-pressed",String(!board));
+  $("toNotices").setAttribute("aria-pressed",String(board));
+}
+for(const [key,label] of Object.entries(statusNames)){
+  const btn=action(label,"",()=>{filterBy=key;render()});
+  btn.dataset.key=key;
+  btn.append(create("b"));
+  $("filters").append(btn);
+}
+$("toMatch").onclick=()=>switchTab(false);
+$("toNotices").onclick=()=>switchTab(true);
+$("search").oninput=render;
+$("remember").onchange=e=>e.target.checked?persist():forget();
+$("jump").onclick=()=>{ $("resultTitle").focus(); $("results").scrollIntoView() };
+$("clear").onclick=()=>{
+  if((saved.size||ready.size||Object.keys(profileData()).length||$("remember").checked) &&
+     !confirm("清除所有條件、收藏、文件勾選與本機記錄？")) return;
+  forget(); profile.reset(); saved.clear(); ready.clear(); expanded.clear(); resetFilter();
+};
+$("example").onclick=()=>{
+  if(Object.keys(profileData()).length && !confirm("以虛構範例取代目前條件？已儲存的個人資料不會被覆寫。"))return;
+  $("remember").checked=false;
+  $("privacyText").textContent="範例未儲存。重新載入可取回先前記住的條件。";
+  fill(demo); resetFilter();
+};
+profile.oninput=()=>{render();persist()};
+setupForm(); restore(); render();
+
+</script>
+</body>
+</html>
