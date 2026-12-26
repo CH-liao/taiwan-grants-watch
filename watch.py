@@ -6,11 +6,59 @@ from datetime import datetime, timedelta, timezone
 from difflib import ndiff
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+
+
+def prepare_pdf_reader():
+    """Use a verified wheel for this run only, without replacing installed packages."""
+    from importlib.metadata import version
+
+    if tuple(map(int, version("pypdf").split(".")[:2])) >= (7, 2):
+        return
+
+    import os
+    import subprocess
+    from hashlib import sha256
+    from tempfile import TemporaryDirectory
+
+    lock = (HERE / "requirements.lock").read_text(encoding="utf-8").replace("\\\n", "")
+    entry = next(line for line in lock.splitlines() if line.startswith("pypdf=="))
+    pin, *hashes = entry.split()
+    wheel = HERE / "__pycache__" / f"pypdf-{pin.removeprefix('pypdf==')}-py3-none-any.whl"
+
+    def verified(path):
+        return path.is_file() and "--hash=sha256:" + sha256(path.read_bytes()).hexdigest() in hashes
+
+    if not verified(wheel):
+        print("正在準備安全版 PDF 讀取套件，僅首次需下載。", flush=True)
+        wheel.parent.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=wheel.parent) as folder:
+            spec = Path(folder) / "pdf.txt"
+            spec.write_text(entry, encoding="utf-8")
+            subprocess.run([
+                sys.executable, "-I", "-m", "pip", "--isolated", "--disable-pip-version-check",
+                "download", "--quiet", "--no-input", "--no-cache-dir", "--no-deps", "--only-binary=:all:",
+                "--index-url", "https://pypi.org/simple", "--require-hashes", "-r", spec,
+                "--dest", folder, "--retries", "1",
+            ], env=dict(os.environ, PIP_CONFIG_FILE=os.devnull), check=True, timeout=45)
+            candidate = Path(folder) / wheel.name
+            if not verified(candidate):
+                raise ValueError("PDF 套件雜湊不符")
+            candidate.replace(wheel)
+    sys.path.insert(0, str(wheel))
+
+
+# report imports sources, which loads pypdf at import time.
+if __name__ == "__main__":
+    try:
+        prepare_pdf_reader()
+    except Exception:
+        print("無法準備安全版 PDF 讀取套件，請依 README 更新套件。仍會核對其他公告。", file=sys.stderr)
+
 from deadlines import find_deadlines
 from report import render
 from sources import SOURCES, collect
 
-HERE = Path(__file__).resolve().parent
 TW = timezone(timedelta(hours=8))
 
 
