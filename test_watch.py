@@ -77,6 +77,8 @@ class WatchTests(unittest.TestCase):
         state = compare({}, {"youth": [row]}, FIRST)
         page = BeautifulSoup(render(state), "html.parser")
         self.assertTrue(page.select_one("form#profile"))
+        self.assertTrue(page.select_one("dialog#picker"))
+        self.assertIn("國立臺灣科技大學", page.find("script", string=lambda s: bool(s and "const schools =" in s)).string)
         self.assertFalse(page.select("script[src], #offline"))
         self.assertEqual(len(page.select("#notices article")), 1)
         self.assertTrue(page.select_one('[data-review="study"]'))

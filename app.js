@@ -26,6 +26,90 @@ function action(label,cls,fn) {
   btn.onclick=fn;
   return btn;
 }
+function showChoice(key,value,label) {
+  const control=$("f-"+key);
+  control.value=value || "";
+  control.textContent=label || (key==="school"?"搜尋學校或選校別":"搜尋系所或科別");
+  control.setAttribute("aria-label",fields[key][0]+"，"+control.textContent);
+}
+function updateChoices(school,major) {
+  const level=$("f-level").value;
+  const names=schoolOptions(level);
+  if(school && !Object.hasOwn(names,school)) school=major="";
+  const majors=major && majorOptions(school,level);
+  if(major && !Object.hasOwn(majors,major)) major="";
+  showChoice("school",school,names[school]);
+  showChoice("major",major,major && majors[major]);
+}
+function choose(key) {
+  const dialog=$("picker"), input=$("pickerQuery"), list=$("pickerList");
+  const school=$("f-school").value, level=$("f-level").value;
+  const pickingSchool=key==="school";
+  const choices=pickingSchool?schoolOptions(level):majorOptions(school,level);
+  const fallback=pickingSchool?schoolTypes:{other:choices.other};
+  const normalize=text=>text.toLowerCase().replaceAll("台","臺").replace(/\s/g,"");
+  const rows=Object.keys(choices).filter(id=>!Object.hasOwn(fallback,id)).map(id=>{
+    const item=pickingSchool?directory[id]:null;
+    const name=item?item.name:choices[id];
+    return {id,name,city:item?.city,search:normalize(name)};
+  });
+  function select(id) {
+    const previous=$("f-major").value;
+    if(pickingSchool) updateChoices(id,school && school!==id?"":previous);
+    else updateChoices(school,id);
+    dialog.close();
+    render(); persist();
+  }
+  function filter() {
+    const q=normalize(input.value);
+    const exact=[], short=[];
+    for(const row of rows) {
+      if(row.search.includes(q) || row.city?.includes(q)) exact.push(row);
+      else if(q.length>=2 && q.length<=5) {
+        let i=0;
+        for(const c of row.search) if(c===q[i]) i++;
+        if(i===q.length) short.push(row);
+      }
+    }
+    const matches=exact.concat(short);
+    $("pickerCount").textContent=(level?fields.level[1][level]:"全部學制")+" · "+matches.length+(pickingSchool?" 所學校":" 個系所／科別");
+    list.replaceChildren();
+    list.scrollTop=0;
+    let start=0;
+    function more() {
+      for(const row of matches.slice(start,start+60)) {
+        const button=action(row.name,"",()=>select(row.id));
+        if(row.city) button.append(create("small",row.city));
+        button.setAttribute("aria-pressed",String(row.id===$("f-"+key).value));
+        list.append(button);
+      }
+      start+=60;
+      if(start<matches.length) list.append(action("顯示更多","textBtn",event=>{
+        event.currentTarget.remove();
+        const firstNew=start;
+        more();
+        list.children[firstNew].focus({preventScroll:true});
+      }));
+    }
+    more();
+    if(!matches.length) list.append(create("p","查無結果，請試試簡短的關鍵字，或改用下方選項。","sub"));
+  }
+  $("pickerTitle").textContent=pickingSchool?"選擇學校":directory[school]?.name || "選擇系所或科別";
+  input.value="";
+  input.placeholder=pickingSchool?"輸入校名、簡稱或縣市":"輸入系所名稱，例如資工、電機";
+  input.setAttribute("aria-label",pickingSchool?"搜尋學校":"搜尋系所或科別");
+  input.oninput=filter;
+  input.onkeydown=e=>{
+    if(e.isComposing) return;
+    if(e.key==="ArrowDown") { e.preventDefault(); list.querySelector("button")?.focus(); }
+    if(e.key==="Enter" && list.children.length===1) list.querySelector("button")?.click();
+  };
+  $("fallbacks").replaceChildren(...Object.entries(fallback).map(([id,name])=>action(name,"",()=>select(id))));
+  $("pickerClear").onclick=()=>select("");
+  $("pickerCancel").onclick=()=>dialog.close();
+  filter();
+  dialog.showModal();
+}
 function setupForm() {
   for(const [index,[name,keys]] of groups.entries()){
     const group=create("details",undefined,"group");
@@ -34,6 +118,16 @@ function setupForm() {
     group.append(create("summary",name),inputs);
     for(const key of keys.split(" ")){
       const [caption,choices]=fields[key];
+      if(key==="school" || key==="major"){
+        const label=create("label",caption,"wide");
+        const button=action("","picker",()=>choose(key));
+        button.id="f-"+key;
+        button.setAttribute("aria-haspopup","dialog");
+        label.append(button);
+        inputs.append(label);
+        if(key==="major") inputs.append(create("p","依 114 學年度資料篩選。選校後只列該校系所，找不到可選校別。","schoolHint"));
+        continue;
+      }
       const label=create("label",caption,caption.length>7||["income","disability","eligible","plan"].includes(key)?"wide":"");
       const control=create(typeof choices==="number"?"input":"select");
       control.name=key;
@@ -48,18 +142,20 @@ function setupForm() {
       label.append(control);
       inputs.append(label);
     }
-    if(index===0) group.append(create("p","學校與系所僅細分臺科大及電機系所。其他學校請選校別。","sub"));
     if(index===2) group.append(create("p","所得採計人口因方案而異。若無法確定，請將所得留白。","sub"));
     profile.append(group);
   }
   profile.onsubmit=e=>e.preventDefault();
+  updateChoices("","");
 }
 function profileData(){
-  return validProfile(Object.fromEntries(new FormData(profile)));
+  return validProfile({...Object.fromEntries(new FormData(profile)),school:$("f-school").value,major:$("f-major").value});
 }
 function fill(data){
   profile.reset();
-  for(const [key,value] of Object.entries(validProfile(data))) $("f-"+key).value=value;
+  const {school,major,...rest}=validProfile(data);
+  for(const [key,value] of Object.entries(rest)) $("f-"+key).value=value;
+  updateChoices(school,major);
 }
 function persist(){
   if(!$("remember").checked) return;
@@ -230,7 +326,7 @@ $("jump").onclick=()=>{ $("resultTitle").focus(); $("results").scrollIntoView() 
 $("clear").onclick=()=>{
   if((saved.size||ready.size||Object.keys(profileData()).length||$("remember").checked) &&
      !confirm("清除所有條件、收藏、文件勾選與本機記錄？")) return;
-  forget(); profile.reset(); saved.clear(); ready.clear(); expanded.clear(); resetFilter();
+  forget(); fill({}); saved.clear(); ready.clear(); expanded.clear(); resetFilter();
 };
 $("example").onclick=()=>{
   if(Object.keys(profileData()).length && !confirm("以虛構範例取代目前條件？已儲存的個人資料不會被覆寫。"))return;
@@ -238,5 +334,8 @@ $("example").onclick=()=>{
   $("privacyText").textContent="範例未儲存。重新載入可取回先前記住的條件。";
   fill(demo); resetFilter();
 };
-profile.oninput=()=>{render();persist()};
+profile.oninput=e=>{
+  if(e.target.name==="level") updateChoices($("f-school").value,$("f-major").value);
+  render(); persist();
+};
 setupForm(); restore(); render();

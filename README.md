@@ -6,7 +6,7 @@
 
 ## 立即試用
 
-1. [直接使用線上版](https://ch-liao.github.io/taiwan-grants-watch/)。若要離線媒合，可[下載 ZIP](https://github.com/CH-liao/taiwan-grants-watch/archive/refs/heads/main.zip)，完整解壓縮後開啟 `matcher.html`，並保留同一目錄的 `app.js` 和 `matching.js`。
+1. [直接使用線上版](https://ch-liao.github.io/taiwan-grants-watch/)。若要離線媒合，可[下載 ZIP](https://github.com/CH-liao/taiwan-grants-watch/archive/refs/heads/main.zip)，完整解壓縮後開啟 `matcher.html`，並保留同一目錄的 `schools.js`、`matching.js` 和 `app.js`。
 2. 按「試填範例」載入虛構的臺中市私校大二學生。將上學期平均從 85 改為 79，觀察[臺中市勤學優秀學生獎學金](https://law.taichung.gov.tw/LawContent.aspx?id=GL000891)如何從「初步相符」變成「條件不符」，並顯示 80 分門檻。
 3. 填入自己的條件，不確定的欄位可留白。按「補填條件」跳到相關欄位，用「收藏」留下候選方案，展開「文件與注意事項」逐項勾選。
 4. 申請前開啟「官方原文」，核對本期資格、兼領限制及學校收件日。多項減免同時相符時，請先確認能否併領。
@@ -25,7 +25,22 @@
 | 校內 | 臺科大[電機系所陳朝旺先生獎學金](https://sa.ntust.edu.tw/Scholarship_doc/A106-02Method.pdf)、[115 學年度不利處境助學金](https://student.ntust.edu.tw/p/405-1053-82565,c8425.php?Lang=zh-tw) |
 | 其他 | [116 年教育部留學獎學金](https://ws.moe.edu.tw/001/Upload/7/relfile/10012/108485/0f85cc5b-af23-487c-a423-0ba49a17be20.pdf#page=3)、[116 年青年生涯領航計畫](https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=51) |
 
-目前以高中職至研究所為範圍。學校與系所只細分臺科大及電機系所，其餘按校別處理。百分制成績不會自動換算 GPA。部分方案須另查資產、學歷、名額或校內審核條件，文件清單供準備時參考。
+目前以高中職至研究所為範圍。依學校名錄比對公私立及校別，個別校系專屬規則目前涵蓋臺科大與該校電機系所。私立高中職的主管機關需另行核對。百分制成績不會自動換算 GPA。部分方案須另查資產、學歷、名額或校內審核條件，文件清單供準備時參考。
+
+### 如何選校系
+
+先選學制，再按「國內學校」搜尋校名、簡稱或縣市。搜尋「台科大」可找到國立臺灣科技大學，選校後用「資工」可找到資訊工程系。簡稱依文字順序比對，請確認正式名稱與縣市。換校時會清空舊系所，換學制時只保留仍適用的校系。若找不到選項，可改選校別、其他系所或留白。
+
+選單含 **139 所大專校院、505 所高中職、9,019 筆校系組合**。同校同名科系跨學制只計一次。資料取自教育部統計處（2026）114 學年度下列四份資料，依校碼、校名比對，排除附設國中部及無法相互核對的紀錄。學年度統計不代表當期招生情況。七年制與 4+X 項目沒有直接對應的學制選項，可先將學制留白查詢。
+
+| 資料來源 | 原始 CSV |
+| --- | --- |
+| [大專校院名錄](https://data.gov.tw/dataset/6091) | [u1_new.csv](https://stats.moe.gov.tw/files/opendata/u1_new.csv) |
+| [大專院校各校科系別學生數](https://data.gov.tw/dataset/9622) | [students.csv](https://stats.moe.gov.tw/files/opendata/students.csv) |
+| [一般高級中等學校名錄](https://data.gov.tw/dataset/6089) | [high.csv](https://stats.moe.gov.tw/files/school/114/high.csv) |
+| [高級中等學校科別資料](https://data.gov.tw/dataset/9617) | [base2.csv](https://stats.moe.gov.tw/files/opendata/base2.csv) |
+
+此開放資料依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)進行公眾釋出，使用者於遵守條款各項規定之前提下，得利用之。維護者可將四份 CSV 置於同一目錄，手動執行 `python build_schools.py <CSV資料夾>` 重建 `schools.js`。不需上傳原始 CSV。更新公告不會修改校系資料。
 
 ### 隱私
 

@@ -39,6 +39,22 @@ aside{padding:19px 20px}aside h2,.results h2{font-size:20px}.textBtn{font-size:1
 .inputs label{font-size:14px;color:#304e43;font-weight:600;display:flex;flex-direction:column;justify-content:end}
 .wide{grid-column:1/-1}select,input:not([type=checkbox]){border:1px solid #bfcec5;border-radius:8px;padding:8px 10px;background:#fff;width:100%;min-height:41px;font-size:15px;font-weight:400}
 .inputs :is(input,select){margin-top:5px;color:var(--ink)}.inputs select:has(option:first-child:checked),input::placeholder{color:#607569}
+.picker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;border:1px solid #bfcec5;border-radius:8px;background:white;padding:8px 11px;text-align:left;font-size:15px;font-weight:400;line-height:1.5;min-height:41px}
+.picker:after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:translateY(-2px) rotate(45deg)}
+.picker:hover{border-color:var(--green)}.picker[value=""]{color:var(--mid)}
+.schoolHint{grid-column:1/-1;color:var(--mid);font-size:13px;margin-top:-5px}
+#picker{width:min(490px,94vw);border:0;border-radius:16px;color:var(--ink);padding:20px;box-shadow:0 16px 60px #0d302d30}
+#picker[open]{display:flex;flex-direction:column;gap:12px;max-height:88dvh}
+#picker::backdrop{background:#0f322f66}
+#picker h2{font-size:20px}#picker input{font-size:16px}
+#pickerList{overflow:auto;overscroll-behavior:contain;height:min(44dvh,370px);border-block:1px solid var(--rule)}
+#pickerList button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 8px;border-radius:6px}
+#pickerList button+button{border-top:1px solid #edf3ef}
+#pickerList button:hover,#pickerList button[aria-pressed=true]{background:var(--muted);color:var(--green)}
+#pickerList button:focus-visible{outline-offset:-3px}
+#pickerList small{flex:none;color:var(--mid);font-size:13px}
+#pickerList p{padding:20px 6px}#fallbacks{display:flex;gap:8px;flex-wrap:wrap}
+#fallbacks button{color:var(--green);background:var(--muted);padding:6px 10px;border-radius:7px;font-size:14px}
 input:invalid{border-color:#ac3a24;background:#fff4f1}
 #invalid,.issue{color:#853222;font-size:14px;background:#fff0e9;padding:10px 12px;border-radius:7px;margin:10px 0}
 .privacy{margin-top:18px;border-top:1px solid var(--rule);padding-top:16px}.privacy label,.checklist label{display:flex;gap:8px;align-items:start;font-size:14px}
@@ -127,7 +143,14 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
       <div id="cards"></div>
     </section>
   </div>
-  <footer>非官方初篩工具　｜　資格規則核對於 2026/12/26。初步相符只代表通過列出的條件，仍須查閱當期簡章與校內期限。金額除特別標註外均為新臺幣。日期以臺灣時間顯示。</footer>
+  <footer>非官方初篩工具　｜　資格規則核對於 2026/12/26。初步相符只代表通過列出的條件，仍須查閱當期簡章與校內期限。金額除特別標註外均為新臺幣。日期以臺灣時間顯示。
+    <p>校系選單彙整自教育部統計處（2026）114 學年度
+      <a href="https://data.gov.tw/dataset/6091" target="_blank" rel="noopener noreferrer">大專校院名錄</a>、
+      <a href="https://data.gov.tw/dataset/9622" target="_blank" rel="noopener noreferrer">大專院校各校科系別學生數</a>、
+      <a href="https://data.gov.tw/dataset/6089" target="_blank" rel="noopener noreferrer">一般高級中等學校名錄</a>與
+      <a href="https://data.gov.tw/dataset/9617" target="_blank" rel="noopener noreferrer">高級中等學校科別資料</a>。
+      此開放資料依<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a>釋出，遵守條款即可利用。</p>
+  </footer>
 </section>
 <section id="notices" hidden>
 <!--BOARD-->
@@ -135,6 +158,14 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
 <!--END-BOARD-->
 </section>
 </main>
+<dialog id="picker" aria-labelledby="pickerTitle">
+  <div class="split"><h2 id="pickerTitle"></h2><button class="textBtn" id="pickerCancel">取消</button></div>
+  <input id="pickerQuery" type="search" autocomplete="off" autofocus>
+  <div class="split"><p class="sub" id="pickerCount" role="status"></p><button class="textBtn" id="pickerClear">清除此欄</button></div>
+  <div id="pickerList"></div>
+  <div id="fallbacks"></div>
+</dialog>
+<script src="schools.js"></script>
 <script src="matching.js"></script>
 <script src="app.js"></script>
 </body>

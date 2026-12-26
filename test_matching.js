@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { evaluate, validProfile } = require('./matching.js');
+const { evaluate, validProfile, schoolOptions, majorOptions } = require('./matching.js');
 
 const today = '2026-12-26 14:30';
 
@@ -31,6 +31,64 @@ test('私校學雜費減免區分公私立及未知國籍', () => {
   assert.equal(status('private', profile), 'match');
   assert.equal(status('private', { ...profile, school: 'national' }), 'no');
   assert.equal(status('private', { ...profile, citizen: '' }), 'maybe');
+});
+
+test('學校選單依高中職及大專學制篩選，未填學制仍可找大學', () => {
+  const high = schoolOptions('high'), ba = schoolOptions('ba');
+  assert.ok(Object.keys(high).some(id => id.startsWith('h')));
+  assert.ok(!Object.keys(ba).some(id => id.startsWith('h')));
+  assert.equal(high.u0022, undefined);
+  assert.match(ba.u0022, /國立臺灣科技大學/);
+  assert.match(schoolOptions('').u0003, /國立臺灣大學/);
+});
+
+test('同名高中職以縣市區分，附設國中部不在科別中', () => {
+  const high = schoolOptions('high');
+  const names = Object.values(high).filter(name=>name.startsWith('市立新莊高中'));
+  assert.deepEqual(names.sort(), ['市立新莊高中 · 新北市','市立新莊高中 · 高雄市']);
+  assert.equal(majorOptions('', 'high')['國中部'], undefined);
+  assert.ok(majorOptions('h353301', 'high')['普通科']);
+});
+
+test('舊版臺科大電機條件可還原到實際校系，無效的校碼不可冒用', () => {
+  const old = {level:'ba', school:'ntust', major:'ee'};
+  assert.deepEqual(validProfile(old), {level:'ba', school:'u0022', major:'電機工程系'});
+  assert.deepEqual(validProfile({...old, school:'constructor'}), {level:'ba'});
+});
+
+test('臺科大學士與碩士系所分開顯示', () => {
+  const ba = majorOptions('u0022', 'ba'), master = majorOptions('u0022', 'master');
+  assert.ok(ba['電機工程系'] && ba['資訊工程系']);
+  assert.equal(ba['電機工程系碩士班'], undefined);
+  assert.ok(master['電機工程系碩士班']);
+});
+
+test('還原資料時保留有效系所，捨棄不屬於所選學校或學制的系所', () => {
+  const p = {level:'master', school:'u0022', major:'電機工程系碩士班'};
+  assert.deepEqual(validProfile(p), p);
+  assert.equal(validProfile({...p, level:'ba'}).major, undefined);
+  const other = majorOptions('u1002', 'master');
+  const major = Object.keys(majorOptions(p.school, p.level)).find(name => !Object.hasOwn(other, name));
+  assert.ok(major);
+  assert.equal(validProfile({...p, school:'u1002', major}).major, undefined);
+  assert.equal(validProfile({...p, major:'constructor'}).major, undefined);
+});
+
+test('具體校名套用各自校別的減免條件', () => {
+  const p = {level:'ba', year:'2', citizen:'yes', incomeStatus:'low'};
+  assert.equal(status('private', {...p, school:'u1002'}), 'match');
+  assert.equal(status('private', {...p, school:'u0003'}), 'no');
+  assert.equal(status('private', {...p, school:'u3002'}), 'no');
+  assert.equal(status('low', {...p, school:'u0003'}), 'match');
+  assert.equal(status('low', {...p, school:'u3002'}), 'no');
+});
+
+test('臺科大電機獎學金辨識正式系名，排除其他系所與私校', () => {
+  const p = {school:'u0022', level:'ba', major:'電機工程系', mode:'day', score:'70', conduct:'80'};
+  assert.equal(status('ee', p), 'match');
+  assert.equal(status('ee', {...p, level:'master', major:'電機工程系碩士班'}), 'match');
+  assert.equal(status('ee', {...p, major:'資訊工程系'}), 'no');
+  assert.equal(status('ee', {...p, school:'u1002'}), 'no');
 });
 
 test('臺中市獎學金檢查成績邊界、設籍、兼領與清寒資格', () => {

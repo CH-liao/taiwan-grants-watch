@@ -1,13 +1,42 @@
 "use strict";
 
+const directory = typeof module==="undefined" ? schools : require("./schools.js");
+const levelCodes = {ba:"b",master:"m",phd:"d",junior:"j",early:"e",high:"h"};
+const schoolTypes = {national:"其他國立學校",private:"私立學校",local:"直轄市或縣市立學校"};
+const schoolLists = new Map();
+function schoolOptions(level="") {
+  if (!schoolLists.has(level)) {
+    const options={};
+    for (const [id,school] of Object.entries(directory)) {
+      if (level && !Object.values(school.majors).some(codes=>codes.includes(levelCodes[level]))) continue;
+      options[id]=school.name+(id.startsWith("h")?" · "+school.city:"");
+    }
+    schoolLists.set(level,{...options,...schoolTypes});
+  }
+  return schoolLists.get(level);
+}
+
+function majorOptions(school,level="") {
+  const options={};
+  const entries=Object.hasOwn(directory,school)?[directory[school]]:Object.values(directory);
+  for (const entry of entries) {
+    if (Object.hasOwn(schoolTypes,school) && entry.type!==school) continue;
+    for (const [name,codes] of Object.entries(entry.majors)) {
+      if (!level || codes.includes(levelCodes[level])) options[name]=name;
+    }
+  }
+  options.other="其他系所或科別";
+  return options;
+}
+
 // Option keys double as the accepted values for locally restored profiles.
 const yesNo = {yes:"是", no:"否"};
 const cities = "臺北市 新北市 桃園市 臺中市 臺南市 高雄市 基隆市 新竹市 嘉義市 新竹縣 苗栗縣 彰化縣 南投縣 雲林縣 嘉義縣 屏東縣 宜蘭縣 花蓮縣 臺東縣 澎湖縣 金門縣 連江縣".split(" ");
 const fields = {
   level:["目前學制", {ba:"學士班",junior:"二專或五專後二年",master:"碩士班",phd:"博士班",high:"高中職",early:"五專前三年"}],
   year:["目前年級", {first:"一上",later:"一下",2:"二年級",3:"三年級",4:"四年級",5:"五年級以上",extra:"延修"}],
-  school:["國內學校", {ntust:"國立臺灣科技大學", national:"其他國立學校", private:"私立學校", local:"直轄市或縣市立學校"}],
-  major:["就讀系所", {ee:"電機工程系所",other:"其他系所"}],
+  school:["國內學校", schoolOptions],
+  major:["就讀系所／科別", majorOptions],
   city:["戶籍縣市",Object.fromEntries(cities.map(c=>[c,c]))],
   resident:["設籍已滿半年",yesNo],
   score:["上學期平均",100],
@@ -36,9 +65,16 @@ const fields = {
 function validProfile(raw) {
   const profile = {};
   for (const [key,[,options]] of Object.entries(fields)) {
-    const value = String(raw?.[key] ?? "").trim();
+    let value = String(raw?.[key] ?? "").trim();
     if (!value) continue;
-    if (typeof options === "number") {
+    if (key==="school") {
+      if (value==="ntust") value="u0022";
+      if (Object.hasOwn(schoolOptions(profile.level),value)) profile.school=value;
+    } else if (key==="major") {
+      if (raw.school && !profile.school) continue;
+      if (value==="ee") value=({master:"電機工程系碩士班",phd:"電機工程系博士班"})[profile.level] || "電機工程系";
+      if (Object.hasOwn(majorOptions(profile.school,profile.level),value)) profile.major=value;
+    } else if (typeof options === "number") {
       if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) && Number(value)<=options) profile[key]=value;
     } else if (Object.hasOwn(options,value)) profile[key]=value;
   }
@@ -63,7 +99,9 @@ function evaluate(raw, now, updates={}) {
   const college=check("level","二專、五專後二年或學士班",is("level","junior","ba"));
   const ordinary=check("year","修業年限內",is("year","first","later","2","3","4","5"));
   const afterFirst=check("year","非一年級上學期",is("year","later","2","3","4","5","extra"));
-  const localSchool=check("school","國立或教育部主管私校",is("school","ntust","national","private"));
+  const schoolType=directory[p.school]?.type || p.school;
+  const privateHigh=schoolType==="private" && (p.level==="high" || p.school.startsWith("h"));
+  const localSchool=check("school","國立或教育部主管私校",!schoolType || privateHigh ? null : schoolType!=="local");
   const highPlus=check("level","高中職或大專以上",p.level ? true : null);
   const citizen=check("citizen","具中華民國國籍");
   const registered=check("city","在臺設有戶籍",p.city ? true : null);
@@ -75,7 +113,8 @@ function evaluate(raw, now, updates={}) {
   const regular=check("mode","日間或進修學制，非在職專班",is("mode","day","evening"));
   const nativeScore=n=>firstTerm ? check(null,"新生須另核對高三上下學期成績",null) : grade(n);
   const behavior=check("conduct","上學期操行至少 80 分",atLeast("conduct",80));
-  const ntust=check("school","臺科大在學",is("school","ntust"));
+  const ntust=check("school","臺科大在學",is("school","u0022"));
+  const ee=check("major","電機工程系所",p.major ? /^電機工程系($|碩士班|博士班|_)/.test(p.major) : null);
   const native=check("indigenous","具原住民身分");
   const cip="https://law.cip.gov.tw/LawContent.aspx?id=FL029068&media=print";
   const cipDocs=["線上填表後列印、簽名或蓋章","含班排及班級人數的上學期成績單，新生依簡章備高中成績","查驗不到身分時補戶籍或低收、中低收入戶證明"];
@@ -96,7 +135,7 @@ function evaluate(raw, now, updates={}) {
     {
       id:"private",title:"私立大專校院學雜費差額減免",agency:"教育部",amount:"每學期最高 17,500 元",
       url:"https://www.edu.tw/helpdreams/cp.aspx?Create=1&n=12DCCAD47B49E27F",
-      rules:[college,citizen,ordinary,check("school","國內私立學校",is("school","private"))],
+      rules:[college,citizen,ordinary,check("school","國內私立學校",schoolType ? schoolType==="private" : null)],
       period:"註冊時由學校直接減免",docs:["核對繳費單上的減免金額，通常免申請"],
       note:"進修學制按學分費 50% 計算，統一收費者比照日間學制。"+tuitionNote
     },
@@ -163,7 +202,7 @@ function evaluate(raw, now, updates={}) {
     {
       id:"ee",title:"電機系所陳朝旺先生獎學金",agency:"臺科大",amount:"每名 20,000 元",
       url:"https://sa.ntust.edu.tw/Scholarship_doc/A106-02Method.pdf",
-      rules:[ntust,check("major","電機工程系所",is("major","ee")),campus,check("mode","一般生",is("mode","day")),grade(70),behavior],
+      rules:[ntust,ee,campus,check("mode","一般生",is("mode","day")),grade(70),behavior],
       period:"每學期查學務處公告，當期名額待核對",docs:["申請書及自傳","前一學期成績單","依組別附清寒或競賽等證明"],
       note:"依 111 年 11 月修正版，經費用完即止。包括碩、博士，學業也可採 GPA 2.44，系統只比對百分制。"
     },
@@ -202,7 +241,7 @@ function evaluate(raw, now, updates={}) {
       else if (rule.value===false) fail.push(rule.text);
       else { missing.push(rule.text); if(rule.key && !p[rule.key]) needs.push(rule.key); }
     }
-    if ((p.level==="early" && is("year","4","5")) || (p.school==="ntust" && is("level","high","early","junior"))) {
+    if (p.level==="early" && is("year","4","5")) {
       missing.push("學校、學制或年級不一致，請修正");
     }
     const alert=updates[item.id];
@@ -213,4 +252,4 @@ function evaluate(raw, now, updates={}) {
   });
 }
 
-if(typeof module!=="undefined") module.exports={evaluate,fields,validProfile};
+if(typeof module!=="undefined") module.exports={evaluate,fields,validProfile,schoolOptions,majorOptions};
