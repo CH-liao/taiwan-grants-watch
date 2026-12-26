@@ -84,7 +84,7 @@ input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:3px 0}
 #campusLinks{margin-left:auto}
 #campusLinks[open]{width:100%;color:var(--ink)}
 #campusLinks summary{padding:6px 0;font-weight:600}
-#campusLinks li+li{margin-top:7px}#campusLinks ul{padding-left:21px}#campusLinks p{margin:6px 0 10px}
+#campusLinks p{margin:6px 0 10px}
 #campusLinks a{margin-right:10px}
 #moreGrants{width:100%;padding:14px;border-bottom:1px solid var(--rule)}
 .tabs,#notices nav{display:flex;flex-wrap:wrap;gap:0 18px}
@@ -96,7 +96,7 @@ input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:3px 0}
 .grant{padding:16px 0 12px;position:relative;border-bottom:1px solid var(--rule)}
 .grant .bar{display:flex;align-items:baseline;gap:9px;font-size:14px;color:var(--mid);margin-right:65px}
 .badge{flex:none;font-size:13px;font-weight:600;color:#845316;border-right:1px solid var(--rule);padding-right:10px}
-.match .badge{color:#12634c}.no .badge{color:#963824}.closed .badge{color:#58626b}
+.match .badge{color:#12634c}.no .badge{color:#963824}
 .saved{display:flex;align-items:center;gap:5px;color:var(--mid);position:absolute;top:10px;right:0;font-size:14px;padding:6px 0 6px 6px}
 .saved[aria-pressed=true]{color:var(--gold);font-weight:bold}.saved[aria-pressed=true] svg{fill:currentColor}
 .titleRow{display:flex;justify-content:space-between;align-items:baseline;gap:8px 18px;margin:4px 0}
@@ -146,15 +146,15 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
  .inputs :is(input,select),.picker{margin-top:3px}
  .picker{font-size:15px;padding:8px;gap:5px}
  #campusLinks{margin-left:0}.sources{gap:3px 12px}
- .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 4px}
- .tabs button{padding:9px 0 7px}.tabs b{margin-left:4px}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:0 4px}
+ .tabs button{padding:7px 0}.tabs b{display:block;margin:0}
  .grant h3{font-size:18px}.more{padding:10px}
  #notices{padding:16px 0}#notices .updated{float:none;margin-bottom:10px}
  .tools{align-items:stretch;flex-direction:column;gap:8px}.tools select{max-width:100%}
 }
 @media(max-width:380px){
  .logo{font-size:17px}.logo svg{width:24px}.header nav{gap:10px}
- .intro h1{font-size:19px}.tabs button,.tabs b{font-size:13px}
+ .intro h1{font-size:19px}.tabs button,.tabs b{font-size:12px}
 }
 </style>
 </head>
@@ -206,8 +206,7 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
       <details id="campusLinks" hidden>
         <summary id="linksTitle"></summary>
         <p id="references"></p>
-        <p class="sub">系網連結另列，可能包含校外轉貼、舊公告或已改址的頁面，不列入媒合數。只有點選 Google 搜尋時，才會帶入校網網域和系所名稱。</p>
-        <ul id="postings"></ul>
+        <p class="sub">只有點選 Google 搜尋時，才會帶入校網網域和系所名稱。</p>
       </details>
     </div>
     <div class="resultHead">
@@ -217,7 +216,7 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
     <div id="cards"></div>
     <button type="button" class="textBtn" id="moreGrants" hidden></button>
   </section>
-  <footer>非官方初篩工具　｜　初步相符只代表通過列出的條件，仍須查閱當期簡章與校內期限。金額除特別標註外均為新臺幣。日期以臺灣時間顯示。
+  <footer>僅列申請期在 115 學年度內或有明確常態受理規定的方案。常態受理仍須確認經費、名額及個人期限。<br>非官方初篩工具　｜　初步相符只代表通過列出的條件，仍須查閱當期簡章與校內期限。金額除特別標註外均為新臺幣。日期以臺灣時間顯示。
     <p>校系選單及系所連結彙整自教育部 114 學年度 <a href="https://udb.moe.edu.tw/ulist/Resource" target="_blank" rel="noopener noreferrer">大專校院一覽表</a>、
       <a href="https://data.gov.tw/dataset/6091" target="_blank" rel="noopener noreferrer">大專校院名錄</a>、
       <a href="https://data.gov.tw/dataset/9622" target="_blank" rel="noopener noreferrer">大專院校各校科系別學生數</a>、
@@ -245,6 +244,7 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
 <script src="schools.js"></script>
 <script src="grants.js"></script>
 <script src="resources.js"></script>
+<script src="intakes.js"></script>
 <script src="matching.js"></script>
 <script src="app.js"></script>
 </body>

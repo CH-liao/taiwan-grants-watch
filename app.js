@@ -7,15 +7,13 @@ const groups = [
   ["經濟與身分", "incomeStatus hardship special indigenous disability income eligible otherAward funded"],
   ["青領與海外留學", "youth116 youthExcluded plan masterRoute doctorate"]
 ];
-const statusNames = {all:"全部",match:"初步相符",maybe:"待確認",no:"條件不符",closed:"已截止",saved:"收藏"};
+const statusNames = {all:"全部",match:"初步相符",maybe:"待確認",no:"條件不符",saved:"收藏"};
 const saved = new Set(), ready = new Set(), expanded = new Set();
 const storageKey = "taiwan-grants-watch.profile.v1";
 const profile = $("profile");
 const alerts = Object.fromEntries(Array.from(document.querySelectorAll("[data-review]"),el=>[el.dataset.review,el.textContent]));
-const demo = {level:"ba", year:"2", school:"private", city:"臺中市", resident:"yes", score:"85", conduct:"82", passed:"yes", incomeStatus:"low", citizen:"yes", mode:"day", otherAward:"no", funded:"no"};
+const demo = {level:"ba",year:"2",school:"u0022",major:"機械工程系",mode:"day"};
 let filterBy="all";
-const catalog=evaluate({},taipeiNow());
-const campuses=new Set(catalog.map(row=>row.school).filter(Boolean));
 const batchSize=12;
 let limit=batchSize;
 let lastReference;
@@ -29,18 +27,12 @@ function showReferences(school,major){
   if(!campus) return;
   const name=major && major!=="other"?major:"";
   const site=campus.sites[name];
-  const notices=departmentNotices[site]||[];
-  $("linksTitle").textContent=notices.length?"系網公告與連結（"+notices.length+"）":name?"查系所公告":"查校網公告";
+  $("linksTitle").textContent=name?"查系所網站":"查校網公告";
   const links=$("references");
   links.replaceChildren();
   if(site) links.append(external(site,"系所網站"));
   const query="site:"+campus.domain+" "+name+" 獎助學金 OR 獎學金";
   links.append(external("https://www.google.com/search?q="+encodeURIComponent(query),"用 Google 搜尋校網"));
-  $("postings").replaceChildren(...notices.map(([label,url])=>{
-    const li=create("li");
-    li.append(external(url,label));
-    return li;
-  }));
 }
 
 function create(tag,text,cls) {
@@ -74,6 +66,7 @@ function updateChoices(school,major) {
     : "";
 }
 function choose(key) {
+  const catalog=evaluate({},taipeiNow());
   const dialog=$("picker"), input=$("pickerQuery"), list=$("pickerList");
   const school=$("f-school").value, level=$("f-level").value;
   const pickingSchool=key==="school";
@@ -299,6 +292,7 @@ function card(row){
   save.setAttribute("aria-label",save.textContent+" "+row.title);
   let period=row.period;
   if(row.warning) period="公告有異動或未能核對，請先確認當期收件時間";
+  else if(row.kind==="rolling") period="常態受理 · "+period;
   else if(row.start) period=(row.upcoming?"尚未開始 · ":"")+row.start+" 至 "+row.end+"　"+period;
   const title=create("div",undefined,"titleRow");
   title.append(create("h3",row.title),create("div",row.amount,"money"));
@@ -311,7 +305,7 @@ function card(row){
     update();
   });
   button.setAttribute("aria-controls",more.id);
-  const docKey=(row.referral ? row.id+":"+row.referral : row.id)+":";
+  const docKey=row.id+":"+(row.referral ? row.referral+":" : intakes[row.id].docs ? "115:" : "");
   function update(){
     const count=row.docs.filter((_,i)=>ready.has(docKey+i)).length;
     more.hidden=!expanded.has(row.id);
@@ -319,6 +313,7 @@ function card(row){
     button.textContent=(more.hidden?"＋ ":"− ")+"資格與文件"+(count?"　"+count+" / "+row.docs.length:"");
   }
   foot.append(button,external(row.url,"官方原文"));
+  if(row.reference) foot.append(external(row.reference,row.referenceLabel));
   const list=create("div",undefined,"checklist");
   for(const [i,doc] of row.docs.entries()){
     const key=docKey+i;
@@ -334,10 +329,6 @@ function card(row){
   }
   more.append(evidence(row),create("strong","申請前逐項確認"),list,create("p",row.note));
   if(row.id==="youth")more.append(external("https://www.yda.gov.tw/upload/plan/file/809a306e-c8f5-4bc3-b67c-89b6f9d525de.pdf#page=1","116 年計畫第四點"),"　",external("https://ycnp.yda.gov.tw/default/index/faq.basic","青年署申請問答"),"　",external("https://www.moe.gov.tw/News_Content.aspx?n=9E7AC85F1954DDA8&s=B95AA0796C21905F","教育部新聞稿"));
-  if(row.id==="ttcs-aid")more.append(external("https://drive.google.com/drive/folders/1bsZ7vYfDyUW1Q_DvT299rjuT3d6JBabx","南神申請表"),"　",external("https://drive.google.com/drive/folders/1PQLf5nV4CKFfmNcf7FcS9eCmCpgWIjfg","115 學年教育部來函及計畫"));
-  if(row.id==="ut-chen")more.append(external("https://service.utaipei.edu.tw/var/file/34/1034/img/1295/159774019.pdf","陳校長榮華獎學金實施要點"));
-  if(row.id.startsWith("ces-"))more.append(external("https://www.ces.edu.tw/wp-content/uploads/2026/10/獎助學金表格（115上）.pdf","115 上申請表"),"　",external("https://www.ces.edu.tw/wp-content/uploads/2026/06/中華福音神學研究學院神學生實習助學金與獎助學金設置要點1150508行.pdf#page=2","設置要點第五條"));
-  if(row.id.startsWith("ind-"))more.append(external("https://www.gov.tw/News_Content_2_370175","申辦與文件說明"));
   update();
   box.append(foot,more);
   return box;
@@ -356,17 +347,18 @@ function render(keepLimit=false){
   showReferences(data.school,data.major);
   $("limitSchool").hidden=!school;
   const mine=school && $("mine").checked;
+  const catalog=evaluate(data,now,alerts);
   const countFor=scope=>catalog.filter(row=>inScope(row,scope,data.school,data.major)).length;
   $("coverage").textContent=school
-    ? (campuses.has(data.school)
+    ? (catalog.some(row=>row.school===data.school || row.referral===data.school)
       ? "校級 "+countFor("school")+" 項 · "+(data.major?"所選系所":"全校院系")+" "+countFor("department")+" 項"
-      : "尚未收錄這所學校的獎助，仍可查政府方案。")
+      : "這所學校目前沒有上架的獎助，仍可查政府方案。")
     : "";
   const scope=$("scope").value;
-  const rows=evaluate(data,now,alerts).filter(row=>
+  const rows=catalog.filter(row=>
     inScope(row,scope,mine?data.school:null,data.major) &&
     (!text || normalize([row.title,row.agency,...(row.majors||[]),row.amount,row.note,...row.pass,...row.fail,...row.missing].join(" ")).includes(text)));
-  const rank={match:0, maybe:1, no:2, closed:3};
+  const rank={match:0, maybe:1, no:2};
   function priority(row){
     if(!school) return row.end?1:0;
     if(!row.school) return 1;
@@ -395,7 +387,7 @@ function render(keepLimit=false){
   };
   if(!shown.length){
     const empty=create("div",undefined,"empty");
-    empty.append(create("strong",filterBy==="saved"&&!saved.size?"尚未收藏方案":"目前沒有符合篩選的方案"),
+    empty.append(create("strong",filterBy==="saved"&&!catalog.some(g=>saved.has(g.id))?"目前沒有仍上架的收藏":"目前沒有符合篩選的方案"),
       create("p","可取消篩選，查看所有學校和政府方案。"),action("顯示全部","",()=>{resetFilter(false);$("resultTitle").focus()}));
     list.append(empty);
   }
@@ -404,6 +396,7 @@ function resetFilter(mine=true){
   filterBy="all"; $("search").value=""; $("scope").value="all"; $("mine").checked=mine; render();
 }
 function switchTab(board){
+  if(!board) render(true);
   $("matches").hidden=board;
   $("notices").hidden=!board;
   $("toMatch").setAttribute("aria-pressed",String(!board));
@@ -438,3 +431,4 @@ profile.oninput=e=>{
   render(); persist();
 };
 setupForm(); restore(); render();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden) render(true)});

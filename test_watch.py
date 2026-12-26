@@ -97,9 +97,15 @@ class WatchTests(unittest.TestCase):
         policy = page.find("meta", attrs={"http-equiv": "Content-Security-Policy"})["content"]
         allowed = policy.split("script-src ", 1)[1].split(";")[0].split()
         scripts = page.find_all("script")
-        self.assertEqual(len(scripts), 6)
+        self.assertEqual(len(scripts), 7)
         self.assertIn("const campusGrants =", scripts[2].string)
-        self.assertIn("const departmentNotices =", scripts[3].string)
+        self.assertIn("const campusSites =", scripts[3].string)
+        self.assertNotIn("const departmentNotices =", scripts[3].string)
+        self.assertIn("const intakes =", scripts[4].string)
+        self.assertNotIn("nchu-math-jen", scripts[2].string)
+        self.assertNotIn("scu-h-ho", scripts[2].string)
+        self.assertNotIn('id:"ntust"', scripts[5].string)
+        self.assertIn("ntust-me-emi-115-1", scripts[2].string)
         self.assertIn("const schools =", scripts[1].string)
         self.assertIn("國立臺灣科技大學", scripts[1].string)
         self.assertCountEqual(allowed, [
@@ -137,7 +143,14 @@ class WatchTests(unittest.TestCase):
         row = dict(self.notice, body="報名截止：115年12月26日中午12時。補件截止：115年12月26日")
         state = compare({}, {"fund": [row]}, NEXT)
         page = BeautifulSoup(render(state), "html.parser")
-        self.assertEqual(len(page.select(".deadline.past")), 1)
+        self.assertIsNone(page.article)
+        self.assertFalse(page.select('[data-tab="expired"]'))
+
+    def test_keep_only_remaining_application_round(self):
+        row = dict(self.notice, body="第一梯報名截止：115年12月26日中午12時。第二梯報名截止：115年12月26日")
+        page = BeautifulSoup(render(compare({}, {"fund": [row]}, NEXT)), "html.parser")
+        self.assertFalse(page.select(".deadline.past"))
+        self.assertEqual(page.select_one('[data-tab="all"] b').text, "1")
         self.assertEqual(len(page.select(".deadline.soon")), 1)
         self.assertIn("open", page.article["data-groups"])
 
@@ -154,7 +167,7 @@ class WatchTests(unittest.TestCase):
         with patch.dict("report.SUPPLEMENTS", {key: ("", [("2026-12-26", "12:30", "測試", "說明")])}):
             state = compare({}, {"fund": [row]}, FIRST)
             page = BeautifulSoup(render(state), "html.parser")
-            self.assertIn("expired", page.article["data-groups"].split())
+            self.assertIsNone(page.article)
             state = compare(state, {"fund": [dict(row, body="已延期，另行通知")]}, NEXT)
             self.assertNotIn("2026-12-26 12:30", render(state))
 

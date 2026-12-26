@@ -21,7 +21,23 @@
 <script>
 (()=>{
 const query=document.querySelector('#query'), source=document.querySelector('#source');
-const tabs=document.querySelectorAll('[data-tab]'), rows=document.querySelectorAll('#notices article');
+const tabs=document.querySelectorAll('[data-tab]');
+let rows=[];
+function prune(){
+ const now=taipeiNow();
+ for(const row of document.querySelectorAll('#notices article')){
+  const dates=row.querySelectorAll('[data-until]');
+  for(const d of dates){
+   if(ended(d.dataset.until,now)) d.remove();
+  }
+  if(dates.length && !row.querySelector('[data-until]:not([data-followup])')) row.remove();
+ }
+ rows=Array.from(document.querySelectorAll('#notices article'));
+ for(const tab of tabs){
+  tab.querySelector('b').textContent=rows.filter(row=>row.dataset.groups.split(' ').includes(tab.dataset.tab)).length;
+ }
+ filter();
+}
 let current='all';
 function filter(){
  let n=0;
@@ -41,6 +57,8 @@ for(const button of tabs)button.onclick=()=>{
 };
 query.oninput=source.onchange=filter;
 document.querySelector('#reset').onclick=()=>{query.value=source.value='';tabs[0].click()};
-filter();
+document.addEventListener('DOMContentLoaded',prune);
+document.querySelector('#toNotices').addEventListener('click',prune);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) prune()});
 })();
 </script>

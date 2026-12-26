@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { evaluate, validProfile, schoolOptions, majorOptions, majorAliases, inScope, fields } = require('./matching.js');
+const { evaluateRules: evaluate, evaluate: published, validProfile, schoolOptions, majorOptions, majorAliases, inScope, fields } = require('./matching.js');
 
 const today = '2026-12-26 14:30';
 
@@ -239,7 +239,7 @@ test('留學甄試分開標示尚未開始、碩士例外與公告異動', () =>
   assert.ok(row({study:'簡章有變更'}).missing.includes('簡章有變更'));
 });
 
-test('每所大專都有校級方案，系網連結只對應名錄內的校系且不計入方案', () => {
+test('歷史資料涵蓋每所大專，系網連結只對應名錄內的校系且不計入方案', () => {
   const schools = require('./schools.js');
   const { campusSites, departmentNotices } = require('./resources.js');
   const colleges = Object.keys(schools).filter(id => id.startsWith('u'));
@@ -450,4 +450,29 @@ test('系組別名限定學校和學制，沿用原系所的選項值', () => {
     }
     for (const key of Object.keys(school.notes || {})) assert.ok(school.majors[key],id+key);
   }
+});
+
+test('本期發布清單排除過期與待查方案，常態項目標明受理範圍', () => {
+  const live=published({},today);
+  const ids=new Set(live.map(r=>r.id));
+  assert.deepEqual(ids,new Set(Object.keys(require('./intakes.js'))));
+  assert.equal(live.length,60);
+  assert.deepEqual(['dated','term','rolling'].map(k=>live.filter(r=>r.kind===k).length),[13,7,40]);
+  assert.ok(live.every(r=>r.period && r.url && r.docs.length && r.status!=='closed'));
+  assert.ok(evaluate({},today).filter(r=>r.status==='closed').every(r=>!ids.has(r.id)));
+  assert.ok(!ids.has('merit') && !ids.has('uni0009-math-huang'));
+  assert.match(live.find(r=>r.id==='ntu-fl-xifu').period,/僅急難類.*6 個月/);
+  assert.equal(live.find(r=>r.id==='study').upcoming,true);
+});
+
+test('到期即從比對結果移除，包含跨校推薦、異動提醒及學期下架日', () => {
+  const nursing={level:'ba',school:'u0003',major:'護理學系'};
+  const find=(id,time,profile={})=>published(profile,time,{study:'原文異動'}).find(r=>r.id===id);
+  assert.equal(find('tw-u1085-2','2026-12-31 23:59',nursing).referral,'u0003');
+  assert.equal(find('tw-u1085-2','2027-01-01 00:00',nursing),undefined);
+  assert.ok(find('study','2027-02-03 11:59').warning);
+  assert.equal(find('study','2027-02-03 12:00'),undefined);
+  assert.ok(find('dept0030-art-life','2027-02-15 09:00'));
+  assert.equal(find('dept0030-art-life','2027-02-23 00:00'),undefined);
+  assert.ok(published({},'2027-08-01 00:00').every(r=>r.kind==='rolling'));
 });

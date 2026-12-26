@@ -2,6 +2,7 @@ from base64 import b64encode
 from collections import Counter
 from datetime import date, timedelta
 from hashlib import sha256
+import json
 import re
 from html import escape as h
 from pathlib import Path
@@ -25,7 +26,9 @@ def link(url, text):
 SUPPLEMENTS = {
     "efc660f2424c1694": ("縣市政府須以公文送達。網頁與計畫所列 115/10/15 早於網頁發布日，實際日期依教育部公文通知。尚未查得該公文，請勿套用到下一年度。", []),
     "d5dd6ce4c4c94d3c": ("計畫第四點、青年署問答與教育部新聞稿寫「未逾 22 歲」，本公告寫「未滿 22 歲」。116/7/31 滿 22 歲但未滿 23 歲者，請先向青年署確認。", []),
-    "7095188bcf0d77d8": ("116 年 1 月、7 月分兩梯受理，申請與補件期限分別列 2 月 1 日、8 月 2 日，請依官方平臺確認各梯截止時刻。", []),
+    "7095188bcf0d77d8": ("請依官方平臺確認各梯截止時刻。", [
+        ("2027-02-01", "", "申請及補件截止", "116 年 1 月受理，限 3 至 8 月辦理之活動。"),
+        ("2027-08-02", "17:00", "申請及補件截止", "116 年 7 月受理，限 9 月至次年 2 月辦理之活動。")]),
     "b5b5b978cfe30a38": ("", [("2024-09-30", "", "同學年學校送件期限", "以郵戳為憑。學生依原校規定提前送件。")]),
     "5f387d214a7038f1": ("", [("2025-09-30", "", "同學年學校送件期限", "以郵戳為憑。學生依原校規定提前送件。")]),
     "43b2f5beecdf4628": ("", [("2025-09-30", "", "同學年學校送件期限", "以郵戳為憑。學生依原校規定提前送件。")]),
@@ -43,17 +46,25 @@ SUPPLEMENTS = {
         ("2027-01-29", "", "社區大學經費補助", "地方政府彙整送部。"),
         ("2027-02-19", "", "業務獎勵第二階段", "上傳資料並函報，第一階段申請意向不能再修改。"),
         ("2027-03-05", "", "公共參與特色議題", "地方政府送件。各案請分別查閱教育部附件。")]),
-    "c3c6938553ca437f": ("上半年活動於前一年 11 月 1–30 日受理，下半年活動於當年 5 月 1–31 日受理。請核對函送及系統上傳要求。", []),
+    "c3c6938553ca437f": ("請核對函送及系統上傳要求。", [
+        ("2027-05-31", "", "下半年活動", "依年度規定，當年 5 月 1 日至 31 日受理，請核對系統開放時間。")]),
     "446cc5e8a5d64418": ("地方政府所屬機關及單位依教育部公告期程。其所屬非營利機構及團體、其他終身學習機構為前一年 11 月 1–30 日。", []),
     "f3e0aba040d09196": ("第 1 至 6 期雙週誌原提醒為 11/3（二）前補填，未列年份。當月 7 日前仍未補填將判定未通過，並未公告展延。115 年首次檢核及複核結果已於 11/23、12/14 公布。", []),
-    "ef90dd895f0b8550": ("上半年活動於前一年 11 月 1–30 日受理，下半年活動於當年 5 月 1–31 日受理。", []),
-    "a1958eb48567390d": ("上半年活動於前一年 11 月 1–30 日受理，下半年活動於當年 5 月 1–31 日受理。社會童軍另按年度辦理。", []),
+    "ef90dd895f0b8550": ("", [
+        ("2027-05-31", "", "下半年活動", "依年度規定，當年 5 月 1 日至 31 日受理，請核對系統開放時間。")]),
+    "a1958eb48567390d": ("不含社會童軍教育。", [
+        ("2027-05-31", "", "下半年活動", "依年度規定，當年 5 月 1 日至 31 日受理，請核對系統開放時間。")]),
     "82c6a773de32a7de": ("依實施要點第六點，地方政府依教育部另定期程。教育部所屬機構及民間團體每年一次，為前一年 11/1 至 11/30，申請表也列前一年。本頁卻寫當年 11 月，請向教育部確認適用年度。", []),
     "f5d19c4c9e319c9d": ("", [
         ("2027-03-02", "12:00", "計畫附件第六點", "線上申請自 2026-12-01 中午 12 時開始。")]),
     "23fd47c4a48795b7": ("", [
         ("2027-01-08", "17:00", "健康照護領域", "以數位產業署指定線上系統紀錄為準。"),
         ("2027-01-20", "17:00", "智慧製造、智慧商業服務領域", "各依所屬主辦單位線上系統的收件時間。")]),
+}
+
+WITHHELD = {
+    "f3e0aba040d09196", "446cc5e8a5d64418", "82c6a773de32a7de",
+    "a7c7bc718551104b", "417482ac39d36494",
 }
 
 # These are fixed references, never URLs taken from an incoming announcement.
@@ -113,7 +124,11 @@ def show_notice(row, key, now, stale, counts):
     deadlines = deadlines or sorted(row["deadlines"], key=lambda d: (d["date"], d["time"] or "23:59"))
     info = notice_kind(row["title"]) if not deadlines else ""
     today = now[:10]
+    # Omit concluded rounds and notices with contradictory dates or attachments.
+    if signature in WITHHELD or (info and re.match(r"11[34]學年", row["title"])):
+        return None
     dates, active = [], []
+    accepting = False
     if note or info:
         dates.append(f'<p class="check">{h(note or info)}</p>')
     for label, url in REFERENCES.get(signature, []):
@@ -122,19 +137,30 @@ def show_notice(row, key, now, stale, counts):
         day, clock = d["date"], d["time"]
         remaining = (date.fromisoformat(day) - date.fromisoformat(today)).days
         expired = day < today or (day == today and clock and clock <= now[11:])
+        if expired:
+            continue
+        label = d.get("label") or flags(d["quote"], key)
+        followup = label.startswith(("限入學許可補件", "成果報告")) or bool(
+            re.match(r"^(?:補件|補正|繳交成果報告)", d["quote"].strip()))
+        if not followup:
+            accepting = True
         warning = row["published"] and day < row["published"]
-        if not expired and not missing and not stale and not warning:
+        if not followup and not missing and not stale and not warning:
             active.append(day)
-        tag = "早於發布日，請核對" if warning else "日期已過" if expired else (
+        tag = "早於發布日，請核對" if warning else (
             "今天" if not remaining else f"還有 {remaining} 天")
-        if not expired and key == "study" and "補件" in d["quote"]:
+        if followup and "補件" in d["quote"]:
             tag += "（僅補件）"
         if stale or missing:
             tag = "舊資料"
-        tone = "past" if expired or stale or missing else "soon" if remaining <= 14 else "live"
-        dates.append(f'<div class="deadline {tone}"><div><b>{h(day)} {h(clock)}</b> '
-                     f'<span>{tag}</span></div><div><strong>{h(d.get("label") or flags(d["quote"],key))}</strong> '
+        tone = "past" if stale or missing else "soon" if remaining <= 14 else "live"
+        until = day + (" " + clock if clock else "")
+        extra = ' data-followup' if followup else ''
+        dates.append(f'<div class="deadline {tone}" data-until="{h(until)}"{extra}><div><b>{h(day)} {h(clock)}</b> '
+                     f'<span>{tag}</span></div><div><strong>{h(label)}</strong> '
                      f'{h(d["quote"])}</div></div>')
+    if deadlines and not accepting:
+        return None
     if active:
         groups.append("open")
         if active[0] <= (date.fromisoformat(today) + timedelta(days=30)).isoformat():
@@ -142,7 +168,7 @@ def show_notice(row, key, now, stale, counts):
     elif info and not (missing or stale):
         groups.append("info")
     elif not (missing or stale):
-        groups.append("expired" if deadlines and not any(x["date"] < row["published"] for x in deadlines) else "verify")
+        groups.append("verify")
     if not deadlines and not (info or note):
         note = "未能確認截止日，請查看原文及附件"
         excerpt = re.search(r"[^。\n]{0,14}截止日期分別為[^。\n，]{1,78}", row["body"])
@@ -177,17 +203,17 @@ def render(state):
         name, url = SOURCES[key]
         rows = src["items"].values()
         error = src["error"]
-        n = sum(row["status"] != "missing" for row in rows)
+        rendered = [entry for row in rows if (entry := show_notice(row, key, now, bool(error), counts))]
+        items.extend(rendered)
         options.append(f'<option value="{key}">{name}</option>')
         stamp = h(src["checked"]) or "尚無成功紀錄"
         if error:
             errors.append(f"{name}　{h(error)}。最近成功時間　{stamp}")
-        sources.append(f'<li>{link(url, name)} <span>{"未更新" if error else str(n)+" 則"}　{stamp}</span></li>')
-        items += [show_notice(row, key, now, bool(error), counts) for row in rows]
+        sources.append(f'<li>{link(url, name)} <span>{"未更新" if error else "已檢查"}　{stamp}</span></li>')
     warn = f'<div class="issue" role="alert">{"<br>".join(errors)}</div>' if errors else ""
     filters = [("all", "全部"), ("student", "獎學金與青領"), ("updated", "新增與修改"),
                ("soon", "30 天內到期"), ("open", "期限未過"), ("verify", "需核對"),
-               ("expired", "期限已過"), ("info", "結果與資訊"), ("stale", "舊資料")]
+               ("info", "結果與資訊"), ("stale", "舊資料")]
     chips = "".join(f'<button data-tab="{key}" aria-pressed="{str(key=="all").lower()}">'
                     f'{name} <b>{counts[key]}</b></button>' for key, name in filters)
     initial = all(row["status"] == "base" for s in state["sources"].values() for row in s["items"].values())
@@ -196,7 +222,7 @@ def render(state):
     for key, ident, deadline in (("study", "116年", "2027-02-03 12:00"), ("youth", "51", "2027-03-02 12:00")):
         src = state["sources"].get(key, {})
         item = src.get("items", {}).get(ident)
-        if (not item or src["error"] or item["status"] == "missing" or item.get("edited")
+        if now < deadline and (not item or src["error"] or item["status"] == "missing" or item.get("edited")
                 or not any(d["date"] + " " + d["time"] == deadline for d in item["deadlines"])):
             reviews.append(f'<p class="issue" data-review="{key}">{SOURCES[key][0]}的公告有異動或未能核對，請查最新原文。</p>')
     base = Path(__file__).parent
@@ -207,8 +233,19 @@ def render(state):
         note=note, warn=warn, reviews="".join(reviews), sources="".join(sources), options="".join(options), filters=chips,
         records="".join(item for _, item in sorted(items, key=lambda x: x[0])))
     shell = (base / "matcher.html").read_text(encoding="utf-8")
-    for filename in ("schools.js", "grants.js", "resources.js", "matching.js", "app.js"):
+    # Publish only the reviewed data. Keep historical records outside the static page.
+    intakes = (base / "intakes.js").read_text(encoding="utf-8")
+    approved, _ = json.JSONDecoder().raw_decode(intakes.split("const intakes = ", 1)[1])
+    for filename in ("schools.js", "grants.js", "resources.js", "intakes.js", "matching.js", "app.js"):
         script = (base / filename).read_text(encoding="utf-8")
+        if filename == "grants.js":
+            grants, _ = json.JSONDecoder().raw_decode(script.split("const campusGrants = ", 1)[1])
+            listed = [{**g, **approved[g["id"]]} for g in grants if g["id"] in approved]
+            script = "const campusGrants = " + json.dumps(listed, ensure_ascii=False).replace("<", "\\u003c") + ";"
+        elif filename == "resources.js":
+            script = script.split("const departmentNotices =", 1)[0]
+        elif filename == "matching.js":
+            script = re.sub(r"    // archive:start.*?    // archive:end\n", "", script, flags=re.S)
         shell = shell.replace(f'<script src="{filename}"></script>', f"<script>\n{script}\n</script>")
     # Only trust scripts from the bundled files, never from announcement data.
     trusted = BeautifulSoup(template + shell, "html.parser").find_all("script", src=False)

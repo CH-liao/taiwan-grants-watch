@@ -2,6 +2,7 @@
 
 const directory = typeof module==="undefined" ? schools : require("./schools.js");
 const grants = typeof module==="undefined" ? campusGrants : require("./grants.js");
+const listings = typeof module==="undefined" ? intakes : require("./intakes.js");
 const levelCodes = {ba:"b",master:"m",phd:"d",junior:"j",early:"e",high:"h"};
 const schoolTypes = {national:"其他國立學校",private:"私立學校",local:"直轄市或縣市立學校"};
 const schoolLists = new Map();
@@ -105,7 +106,16 @@ function inScope(row,scope,school,major) {
     (row.school===school && (!row.majors || !major || !!row.crossMajor || row.majors.includes(major)));
 }
 
+function ended(end, now) {
+  return end && (end.length===10 ? now.slice(0,10)>end : now>=end);
+}
+
 function evaluate(raw, now, updates={}) {
+  return evaluateRules(raw,now,updates,listings);
+}
+
+// The full archive remains available for regression tests and manual rechecks.
+function evaluateRules(raw, now, updates={}, published=null) {
   const p=validProfile(raw);
   // Unknown is distinct from a negative answer, including inside alternative routes.
   const is=(key,...options)=>p[key]===undefined ? null : options.includes(p[key]);
@@ -153,6 +163,7 @@ function evaluate(raw, now, updates={}) {
   const tuitionTime="依校方學雜費減免收件期";
   const household="詳記事戶口名簿或近 3 個月內詳記事戶籍證明";
   const programs=[
+    // archive:start
     {
       id:"merit",title:"大專校院清寒優秀學生勵學獎學金",agency:"教育部",amount:"A 類每月 8,000 元 · B 類每月 10,000 元",
       url:"https://edu.law.moe.gov.tw/LawContent.aspx?id=GL002414",
@@ -162,6 +173,7 @@ function evaluate(raw, now, updates={}) {
       period:"由學校審查，請查校內通知",docs:["先向學校確認是否須補交經濟資格與成績佐證"],
       note:"A 類含特定學雜費減免資格，B 類含不利處境助學資格或校方認定。校方可提高標準。宗教研修、空大及軍警校院不適用。同質政府獎學金與公費有兼領限制。"
     },
+    // archive:end
     {
       id:"private",title:"私立大專校院學雜費差額減免",agency:"教育部",amount:"每學期最高 17,500 元",
       url:"https://www.edu.tw/helpdreams/cp.aspx?Create=1&n=12DCCAD47B49E27F",
@@ -192,6 +204,7 @@ function evaluate(raw, now, updates={}) {
       period:tuitionTime,docs:["學校申請表",household,"身障證明、手冊或法定鑑定證明，依規定辦理電子查驗"],
       note:"所得含分離課稅所得，計入人員依婚姻與家庭情形認定。本人和子女的延修及重補修規定不同，僅持法定特教鑑定證明者按輕度標準，請核對第 11 條。"+tuitionNote
     },
+    // archive:start
     {
       id:"ind-award",title:"大專校院原住民學生獎學金",agency:"原民會",amount:"每學期 32,000 元",url:cip,
       rules:[college,...openExclusion,ordinary,native,nativeScore(70),selfPaid,regular],
@@ -246,6 +259,7 @@ function evaluate(raw, now, updates={}) {
       docs:["列印並簽名的申請表","本人及關係人詳記事戶籍資料，採戶口名簿時另附未異動查詢結果","有外籍關係人或上學期未修課者請核對附件"],
       note:"本期學士年所得上限 90 萬，研究所 70 萬。另查利息、不動產、前學期 GP 1.7、新生例外及重複補助限制。不可套用到下學年。"
     },
+    // archive:end
     {
       id:"youth",title:"116 年青年生涯領航計畫",agency:"青年署",amount:"計畫補助最高 28.5 萬元",
       url:"https://ycnp.yda.gov.tw/default/index/announcement.detail?sn=51",
@@ -267,10 +281,15 @@ function evaluate(raw, now, updates={}) {
   ];
 
   const oneOf=(key,values)=>check(key,values.map(v=>fields[key][1][v]).join("或"),is(key,...values));
-  for (const g of grants) {
+  if (published) {
+    for (const item of programs) Object.assign(item,published[item.id]);
+  }
+  for (const original of grants) {
+    if (published && !published[original.id]) continue;
+    const g=published?{...original,...published[original.id]}:original;
     const school=directory[g.school];
     if(otherRoute(g,p.school,p.major)){
-      programs.push({id:g.id,title:g.title,url:g.url,school:g.school,department:g.department,
+      programs.push({id:g.id,kind:g.kind,title:g.title,url:g.url,school:g.school,department:g.department,
         alsoAt:g.alsoAt,externalScope:g.externalScope,referral:p.school,agency:school.name+"轉知 · 跨校資格另核",
         amount:g.amount,start:g.outsideStart,end:g.outsideEnd,note:g.outsideNote||g.note,
         period:(g.outsideEnd && !g.outsideStart?"主辦方本梯截止 "+g.outsideEnd+"，":"")+"請向就讀學校確認推薦與收件期限",
@@ -306,7 +325,9 @@ function evaluate(raw, now, updates={}) {
     if (g.manual) rules.push(check(null,g.manual,null));
     programs.push({...g,agency:g.agency || school.name+" · "+(g.department||"校級"),rules});
   }
-  return programs.map(item=>{
+  const visible=published ? programs.filter(item=>published[item.id] &&
+    !ended(item.end,now) && !ended(published[item.id].through,now)) : programs;
+  return visible.map(item=>{
     const {rules,...row}=item;
     const pass=[], missing=[], fail=[], needs=[];
     for (const rule of rules) {
@@ -322,10 +343,10 @@ function evaluate(raw, now, updates={}) {
     }
     const alert=updates[item.id];
     if (alert) { missing.push(alert); row.warning=alert; }
-    const closed=row.end && (row.end.length===10 ? now.slice(0,10)>row.end : now>=row.end);
+    const closed=ended(row.end,now);
     const status=closed && !alert?"closed":fail.length?"no":missing.length?"maybe":"match";
     return {...row,status,pass,missing,fail,needs,upcoming:Boolean(row.start && now<row.start)};
   });
 }
 
-if(typeof module!=="undefined") module.exports={evaluate,fields,validProfile,schoolOptions,majorOptions,majorAliases,inScope};
+if(typeof module!=="undefined") module.exports={evaluate,evaluateRules,fields,validProfile,schoolOptions,majorOptions,majorAliases,inScope};
