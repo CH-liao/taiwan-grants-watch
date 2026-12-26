@@ -3,51 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V3HPAJ5yrCOvIoBw/swzfVqAWS5AjAapwyqPcqboCH4=' 'sha256-ud4OU2QOJ2n8aHHh9QxjLk3NvPZX344JCr30yqSeK3c=' 'sha256-b1cAfS9KzCA+/i+eMLiuhGegLBIExdV1pdmyegpyX3o=' 'sha256-/hW2gZ8bRcHD4YkbSl6Q/XdSnSndzQ6MOyUi4bxLBJE=' 'sha256-b+raUmkWj6MQpmL5fYDzZqLj2KDwey3Vx8Q8TdxasGA=' 'sha256-R5mv463vvIvMKyEduPfFEusSL7lG8f6GHaAMfxDlsy0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V3HPAJ5yrCOvIoBw/swzfVqAWS5AjAapwyqPcqboCH4=' 'sha256-ud4OU2QOJ2n8aHHh9QxjLk3NvPZX344JCr30yqSeK3c=' 'sha256-b1cAfS9KzCA+/i+eMLiuhGegLBIExdV1pdmyegpyX3o=' 'sha256-/hW2gZ8bRcHD4YkbSl6Q/XdSnSndzQ6MOyUi4bxLBJE=' 'sha256-b+raUmkWj6MQpmL5fYDzZqLj2KDwey3Vx8Q8TdxasGA=' 'sha256-1dAN+EsQJ4YqnpyGpfls8XRkOrjlDQoybgZxbCCD4SY='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>獎助指南｜個人化獎學金媒合</title>
 <meta name="description" content="依學制、戶籍、成績與經濟條件比對臺灣獎學金與補助，查看資格、申請期限、文件清單和官方原文。免登入，個人條件只在瀏覽器內處理。">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{--ink:#172f45;--mid:#516170;--green:#1e4660;--rule:#c9cec9;--gold:#b94329;--paper:#f9f8f3;--muted:#eef0ed;--serif:Georgia,"Noto Serif TC","Songti TC","Source Han Serif TC","PMingLiU",serif}
+:root{--ink:#172f45;--mid:#516170;--green:#1e4660;--rule:#d7dedf;--gold:#a03720;--paper:#fff;--muted:#f3f6f7;--serif:Georgia,"Noto Serif TC","Songti TC","Source Han Serif TC","PMingLiU",serif}
 body{margin:0;background:var(--paper);font:16px/1.6 "Microsoft JhengHei UI","PingFang TC",sans-serif;color:var(--ink);overflow-wrap:anywhere}
 h1,h2,h3,p{margin:0}button,select,input{color:inherit;font:inherit;min-width:0;accent-color:var(--green)}
 button,select,summary,input[type=checkbox]{cursor:pointer}button{border:0;background:none;padding:0}
 :focus-visible{outline:3px solid #c16128;outline-offset:3px}
 button:hover,summary:hover,a:hover{color:var(--gold)}a{color:var(--green);text-underline-offset:4px}
-header{border-bottom:1px solid var(--rule)}.wrap,main{max-width:1220px;margin:auto;padding:0 38px}
-.header,.horizontal,.split,.programFoot,.top,.tools,.section,.intro,.tabs,.sources,.controlRow{display:flex;align-items:center;gap:12px}
+header{border-bottom:1px solid var(--rule)}.wrap,main{max-width:1100px;margin:auto;padding:0 32px}
+.header,.split,.programFoot,.top,.tools,.section,.intro,.tabs,.sources,.controlRow{display:flex;align-items:center;gap:12px}
 .header,.split,.top,.section,.intro,.programFoot,.controlRow{justify-content:space-between}
 .logo{font:900 24px/1 var(--serif);letter-spacing:.09em;display:flex;align-items:center;gap:12px}
-.header nav{display:flex;gap:32px}.header button{font-size:15px;font-weight:bold;color:var(--mid);padding:19px 0 17px;border-bottom:3px solid transparent}
+.header nav{display:flex;gap:32px}.header button{font-size:15px;font-weight:bold;color:var(--mid);padding:15px 0 13px;border-bottom:3px solid transparent}
 .header button[aria-pressed=true]{color:var(--ink);border-color:var(--gold)}
-.intro{border-bottom:2px solid var(--ink);margin-bottom:26px;min-height:145px}
-.intro>div{padding:16px 0}
-.updated{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:6px;line-height:1.35;font-size:14px;font-weight:700}
+.intro{margin:22px 0 16px;flex-wrap:wrap}
+.intro h1,#notices h1{font-size:27px;line-height:1.35;letter-spacing:.02em}
+.updated{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;line-height:1.35;font-size:14px;font-weight:700}
 .updated span{background:#a03720;color:white;letter-spacing:.08em;padding:3px 8px}
 .updated time{font-size:18px;color:#a03720;font-variant-numeric:tabular-nums;white-space:nowrap}
 .updated small{font-size:13px;font-weight:400;color:var(--mid)}
-.intro h1{font:900 clamp(30px,3.7vw,45px)/1.35 var(--serif);letter-spacing:.06em}
-.intro p,.help,.sub,.section,.stamps,.top{font-size:14px;color:var(--mid)}
-.intro p{margin-top:10px;letter-spacing:.04em}
-.intro p strong{color:var(--gold);font:700 19px Georgia,serif}
-.campus{width:52%;align-self:end;color:var(--ink);margin-bottom:-1px}
-.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:32px;align-items:start}
-aside{border-right:1px solid var(--rule);padding-right:26px}aside h2,.results h2{font:800 22px/1.4 var(--serif);letter-spacing:.04em}
+.sub,.section,.stamps,.top{font-size:14px;color:var(--mid)}
 .textBtn{font-size:14px;color:var(--green);font-weight:600;text-underline-offset:4px}
-.textBtn:hover{text-decoration:underline}.intake{font-size:13px;line-height:1.8;color:var(--mid);margin-top:10px}
-.examples{border-bottom:1px solid currentColor;color:var(--green);font-weight:600;line-height:1.4;margin-left:6px}
-.group{border-top:1px solid var(--rule);margin-top:16px}
-.group summary{font-weight:700;padding:13px 0 0;list-style:none;font-size:15px}.group summary:after{content:"＋";float:right;font-weight:400}.group[open] summary:after{content:"－"}.group summary::-webkit-details-marker{display:none}
+.textBtn:hover{text-decoration:underline}
+.query{background:var(--muted);padding:18px 22px 0;border-radius:6px}
+.searchField{position:relative;flex:1;min-width:0}
+.searchField svg{position:absolute;top:50%;left:12px;transform:translateY(-50%);color:var(--mid)}
+.searchField #search{padding-left:40px}
+.query #scope{width:18%;min-width:134px}
+#advanced{padding-bottom:16px}
+#advanced:not([open]){padding-bottom:0}
+#advanced summary{width:fit-content;max-width:calc(100% - 76px);font-size:15px;font-weight:600;line-height:24px;padding:11px 0;color:var(--green)}
+#filled{font-size:13px;color:var(--mid)}
+#clear{float:right;line-height:24px;padding:11px 0}
+#groups{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule);padding-top:14px}
+#groups h2{font-size:16px}
+#groups .sub{margin-top:8px}
 .inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-top:12px}
+#basic{grid-template-columns:1.5fr 1.5fr 1fr 1fr;gap:10px 12px}
+#basic .picker{flex:1;text-wrap:balance}
 .inputs label{font-size:14px;color:var(--ink);display:flex;flex-direction:column;justify-content:end}
-.wide{grid-column:1/-1}select,input:not([type=checkbox]){border:1px solid #aeb7be;border-radius:3px;padding:8px 10px;background:#fffefa;width:100%;min-height:41px;font-size:15px;font-weight:400}
+.wide{grid-column:1/-1}select,input:not([type=checkbox]){border:1px solid #aeb7be;border-radius:3px;padding:8px 10px;background:white;width:100%;min-height:44px;font-size:16px;font-weight:400}
 .inputs :is(input,select){margin-top:5px;color:var(--ink)}.inputs select:has(option:first-child:checked),input::placeholder{color:#667381}
-.picker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;border:1px solid #aeb7be;border-radius:3px;background:#fffefa;padding:8px 11px;text-align:left;font-size:15px;font-weight:400;line-height:1.5;min-height:41px}
+.picker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;border:1px solid #aeb7be;border-radius:3px;background:white;padding:8px 11px;text-align:left;font-size:16px;font-weight:400;line-height:1.5;min-height:44px}
 .picker:after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:translateY(-2px) rotate(45deg)}
 .picker:hover{border-color:var(--green)}.picker[value=""]{color:var(--mid)}
-.schoolHint{grid-column:1/-1;color:var(--mid);font-size:13px;margin-top:-5px}
+.schoolHint:empty{display:none}
+.schoolHint{order:1;grid-column:1/-1;color:var(--mid);font-size:13px;margin-top:-5px}
 #picker{width:min(490px,94vw);border:0;border-radius:5px;color:var(--ink);padding:20px;box-shadow:0 16px 60px #0d302d30}
 #picker[open]{display:flex;flex-direction:column;gap:12px;max-height:88dvh}
 #picker::backdrop{background:#0f322f66}
@@ -62,47 +69,42 @@ aside{border-right:1px solid var(--rule);padding-right:26px}aside h2,.results h2
 #fallbacks button{color:var(--green);background:var(--muted);padding:6px 10px;border-radius:7px;font-size:14px}
 input:invalid{border-color:#ac3a24;background:#fff4f1}
 #invalid,.issue{color:#853222;font-size:14px;background:#fff0e9;padding:10px 12px;border-radius:7px;margin:10px 0}
-.privacy{margin-top:18px;border-top:1px solid var(--rule);padding-top:16px}.privacy label,.checklist label{display:flex;gap:8px;align-items:start;font-size:14px}
+.privacy{margin:16px 0;border-top:1px solid var(--rule);padding-top:12px}.privacy label,.checklist label{display:flex;gap:8px;align-items:start;font-size:14px}
 input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:3px 0}
 .privacy p{margin:5px 0;font-size:13px;color:var(--mid)}
-#jump{display:none}
-.results{min-width:0}
-.results .split{gap:10px;flex-wrap:wrap}
-.results .split h2 span{font:italic 17px Georgia;color:var(--gold);margin-left:8px}
-.controlRow{align-items:center;flex-wrap:wrap;gap:8px 10px;flex:1;justify-content:flex-end}
-#search{width:min(54%,290px);padding-left:34px}
-.searchField{position:relative;flex:1;max-width:300px}
-.searchField svg{position:absolute;top:12px;left:10px;color:var(--mid)}
-.searchField #search{width:100%}
-#scope{width:auto;max-width:45%}
-.sources{margin-top:9px;flex-wrap:wrap;gap:4px 15px;font-size:14px;color:var(--green)}
+#jump{background:var(--green);color:white;font-weight:600;padding:10px 18px;border-radius:4px}
+.results{scroll-margin:14px}
+.resultHead{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--ink);margin-top:14px}
+.resultHead h2{font-size:18px;white-space:nowrap}
+#rowCount{font-size:15px;font-weight:400;margin-left:10px;color:var(--mid)}
+.sources:has(#limitSchool[hidden]){display:none}
+.sources{margin-top:10px;flex-wrap:wrap;gap:4px 15px;font-size:14px;color:var(--green)}
 .sources input{vertical-align:middle;margin:0 6px 2px 0}
 #coverage{font-size:14px}#coverage:empty{display:none}
-#campusLinks{border-left:3px solid var(--gold);padding:1px 12px;margin:12px 0 16px;background:var(--muted);font-size:14px}
-#campusLinks summary{cursor:pointer;padding:9px 0;font-weight:bold}
+#campusLinks{margin-left:auto}
+#campusLinks[open]{width:100%;color:var(--ink)}
+#campusLinks summary{padding:6px 0;font-weight:600}
 #campusLinks li+li{margin-top:7px}#campusLinks ul{padding-left:21px}#campusLinks p{margin:6px 0 10px}
 #campusLinks a{margin-right:10px}
 #moreGrants{width:100%;padding:14px;border-bottom:1px solid var(--rule)}
-.tabs,#notices nav{display:flex;flex-wrap:wrap;gap:0 22px;border-bottom:1px solid var(--ink)}
-.tabs{margin-top:7px}
+.tabs,#notices nav{display:flex;flex-wrap:wrap;gap:0 18px}
+#notices nav{border-bottom:1px solid var(--ink)}
 .tabs button,#notices nav button{font-size:14px;font-weight:600;color:var(--mid);padding:10px 1px 9px;border-bottom:3px solid transparent}
 .tabs button:hover,#notices nav button:hover{color:var(--gold)}
 .tabs button[aria-pressed=true],#notices nav button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .tabs b,#notices nav b{font:500 13px system-ui;margin-left:5px;font-variant-numeric:tabular-nums}
-#summary{font-size:13px;color:var(--mid);padding:9px 0;border-bottom:1px solid var(--rule)}
-.grant{padding:19px 0 15px;position:relative;border-bottom:1px solid var(--rule)}
-.grant .bar{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--mid);margin-right:65px;flex-wrap:wrap}
-.badge{font-size:13px;font-weight:600;color:#845316;border-right:1px solid var(--rule);padding-right:10px}
-.badge:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:6px;vertical-align:2px}
+.grant{padding:16px 0 12px;position:relative;border-bottom:1px solid var(--rule)}
+.grant .bar{display:flex;align-items:baseline;gap:9px;font-size:14px;color:var(--mid);margin-right:65px}
+.badge{flex:none;font-size:13px;font-weight:600;color:#845316;border-right:1px solid var(--rule);padding-right:10px}
 .match .badge{color:#12634c}.no .badge{color:#963824}.closed .badge{color:#58626b}
-.saved{display:flex;align-items:center;gap:5px;color:var(--mid);position:absolute;top:13px;right:0;font-size:14px;padding:6px 0 6px 6px}
+.saved{display:flex;align-items:center;gap:5px;color:var(--mid);position:absolute;top:10px;right:0;font-size:14px;padding:6px 0 6px 6px}
 .saved[aria-pressed=true]{color:var(--gold);font-weight:bold}.saved[aria-pressed=true] svg{fill:currentColor}
-.titleRow{display:flex;justify-content:space-between;align-items:baseline;gap:8px 18px;margin:6px 0 4px}
+.titleRow{display:flex;justify-content:space-between;align-items:baseline;gap:8px 18px;margin:4px 0}
 .grant h3{font-size:20px;line-height:1.5;letter-spacing:.01em}
 .money{font-weight:700;color:#a03720;font-size:16px;text-align:right;max-width:43%;flex-shrink:0;font-variant-numeric:tabular-nums}
 .period{font-size:14px;color:var(--mid)}
 .reason{font-size:14px;line-height:1.75;border-left:2px solid var(--rule);padding:2px 13px;margin:8px 0 14px}
-.programFoot{font-size:14px;gap:8px;flex-wrap:wrap;margin-top:8px}
+.programFoot{font-size:14px;gap:8px;flex-wrap:wrap;margin-top:6px}
 .programFoot button{font-weight:700;color:var(--green);padding:4px 0}
 .programFoot a{font-weight:600;text-decoration:none}.programFoot a:hover{text-decoration:underline}
 .more{margin:4px 0 6px;padding:12px 16px;background:var(--muted)}
@@ -110,12 +112,12 @@ input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:3px 0}
 .reason p{margin:0}.reason p+p{margin-top:5px}.reason b{margin-right:10px}.reason .yes b{color:#146047}.reason .missing b{color:#855600}.reason .bad b{color:#973526}
 .checklist{display:grid;gap:7px;margin:9px 0 14px}.checklist input:checked+span{color:#586d60;text-decoration:line-through}
 .fill{font-size:14px;margin-left:8px;text-decoration:underline;text-underline-offset:3px;color:#126348;font-weight:700}
-.empty{padding:36px 12px;text-align:center;border:1px dashed #acbdb1;border-radius:12px;background:white}
+.empty{padding:36px 12px;text-align:center;border-bottom:1px solid var(--rule)}
 .empty p{margin:8px 0}.empty button{font-weight:700;color:var(--green)}
-#notices{padding:26px 0}#notices h1{font-size:30px}#notices summary{cursor:pointer;font-size:14px;font-weight:bold}
+#notices{padding:22px 0}#notices .updated{float:right}#notices .stamps{clear:both;margin-top:10px}#notices summary{cursor:pointer;font-size:14px;font-weight:bold}
 #notices details{font-size:14px;margin-top:10px}#notices li span{margin-left:10px;color:var(--mid)}
-#notices nav{display:flex;gap:5px;flex-wrap:wrap}.tools{margin:20px 0 12px}.tools select{max-width:38%}
-.section{margin:14px 0;flex-wrap:wrap}.section b{color:var(--ink)}#notices article{margin:12px 0;padding:16px 20px}
+.tools{margin:20px 0 12px}.tools select{max-width:38%}
+.section{margin:14px 0;flex-wrap:wrap}.section b{color:var(--ink)}
 .top a{white-space:nowrap}.top em{color:#743600;margin-right:10px;font-style:normal}
 #notices article h2{font-size:19px;line-height:1.5;margin:8px 0}
 .deadline{background:#e9f5ed;font-size:14px;padding:10px 14px;border-radius:8px;margin-top:6px}
@@ -123,19 +125,37 @@ input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:3px 0}
 .old,.check{color:#8b4524;font-size:14px}.add{color:#0e6f4d}
 footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font-size:13px;color:var(--mid)}
 #notices article{border-bottom:1px solid var(--rule);padding:14px 0}
-@media(max-width:980px){.wrap,main{padding:0 24px}.layout{grid-template-columns:264px minmax(0,1fr);gap:22px}aside{padding-right:20px}.campus{width:47%}.intro{min-height:128px}.tabs{column-gap:14px}.titleRow{display:block}.money{max-width:none;text-align:left;margin-top:4px}}
-@media(max-width:780px){
- .layout{display:block}aside{border-right:0;padding:0}.wrap,main{padding:0 17px}
- .intro>div{padding:0}.intro{padding-top:22px;display:block;margin-bottom:20px}.intro h1{font-size:clamp(25px,6.7vw,33px)}
- .intro p{margin-top:4px;font-size:13px}.intro p strong{font-size:16px}.campus{width:min(100%,425px);display:block;margin:0 auto -1px}
- .header nav{gap:17px}.header button{padding:15px 0 12px;font-size:14px}.logo{font-size:19px;gap:8px;letter-spacing:.03em}.logo svg{width:28px;height:28px}
- .results{margin-top:24px;scroll-margin:14px}.results .split{gap:12px}
- .controlRow{flex-basis:100%;flex-wrap:nowrap}.searchField{max-width:none}
- #jump{display:block;background:var(--ink);color:white;font-weight:bold;width:100%;padding:12px;border-radius:3px;margin-top:12px}
- .grant h3{font-size:19px}.tabs{gap:0 14px}.tabs button{padding:7px 0}.tools{align-items:stretch;flex-direction:column;gap:8px}.tools select{max-width:100%}
- .privacy p{font-size:12px}.more{padding:10px}.sources{font-size:14px}
+@media(max-width:940px){
+ .wrap,main{padding:0 20px}.tabs{column-gap:12px}
+ #groups{grid-template-columns:1fr}.titleRow{display:block}.money{max-width:none;text-align:left;margin-top:4px}
 }
-@media(max-width:380px){.logo{font-size:17px}.logo svg{width:24px}.header nav{gap:10px}.wrap,main{padding:0 12px}.tabs{column-gap:10px}#search{font-size:14px}.intake{font-size:13px}}
+@media(max-width:820px){
+ #basic{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .resultHead{display:block;margin-top:8px}
+ .resultHead h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .tabs{justify-content:space-between}
+}
+@media(max-width:630px){
+ .wrap,main{padding:0 16px}.header nav{gap:16px}.header button{padding:13px 0 11px;font-size:14px}
+ .logo{font-size:19px;gap:8px;letter-spacing:.03em}.logo svg{width:28px;height:28px}
+ .intro{margin:16px 0 12px;gap:8px}.intro h1,#notices h1{font-size:21px}
+ .updated{gap:6px}.updated time{font-size:16px}.updated span{font-size:13px;padding:3px 6px;letter-spacing:0}
+ .query{margin:0 -16px;padding:14px 16px 0;border-radius:0}
+ .controlRow,#basic{gap:8px}.query #scope{min-width:106px;padding:7px}
+ .searchField #search{padding-left:32px}.searchField svg{left:8px}
+ .inputs :is(input,select),.picker{margin-top:3px}
+ .picker{font-size:15px;padding:8px;gap:5px}
+ #campusLinks{margin-left:0}.sources{gap:3px 12px}
+ .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 4px}
+ .tabs button{padding:9px 0 7px}.tabs b{margin-left:4px}
+ .grant h3{font-size:18px}.more{padding:10px}
+ #notices{padding:16px 0}#notices .updated{float:none;margin-bottom:10px}
+ .tools{align-items:stretch;flex-direction:column;gap:8px}.tools select{max-width:100%}
+}
+@media(max-width:380px){
+ .logo{font-size:17px}.logo svg{width:24px}.header nav{gap:10px}
+ .intro h1{font-size:19px}.tabs button,.tabs b{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -150,93 +170,53 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:18px 0 32px;font
 <noscript>個人媒合需要 JavaScript，請開啟後重新整理。</noscript>
 <section id="matches">
   <div class="intro">
-    <div>
-      <div class="updated"><span>最後更新</span> <time datetime="2026-12-26">2026/12/26</time></div>
-      <h1>全臺獎助學金查詢</h1>
-      <p id="edition"></p>
-    </div>
-    <svg class="campus" viewBox="0 0 620 174" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="4"><path d="M0 4 4 0" stroke="currentColor" stroke-width=".85"/></pattern>
-    <pattern id="tiles" patternUnits="userSpaceOnUse" width="6" height="3"><path d="M0 0h6m-3 0v3" stroke="currentColor" opacity=".55" stroke-width=".7"/></pattern>
-    <path id="pane" d="M0 0h10v17H0zM0 8h10M5 0v17m-7 2h14" fill="url(#hatch)"/>
-    <g id="arch"><path d="M0 0v-19a9 9 0 0 1 18 0V0z" fill="currentColor"/><path d="M4 0v-19a7 7 0 0 1 7-7" stroke="var(--paper)" stroke-width="1.1"/><path d="M-2 0v-20a11 11 0 0 1 22 0V0m-24-19h5m16 0h6"/></g>
-    <g id="bay"><use href="#pane" x="4" y="0"/><use href="#arch" y="56"/></g>
-    <g id="tree" stroke-width="1.2">
-      <path fill="var(--paper)" d="M-2 0l-1-21-9-6q-11 2-11-6-9 0-7-8-8-5 0-10-5-9 4-11-2-9 7-10 0-6 7-5 4-10 12-4 11-7 13 4 10-2 10 9 9 2 5 11 8 5 2 11 8 9-3 12-3 9-12 6L5-20 3 0Z"/>
-      <path fill="url(#hatch)" d="M-3-20q-18-5-24-15-7-4-3-16 4 7 10 4 5 6 8-2 8 0 8-8 5 10 13 6 2 11 13 4l7 4q-2 11-14 15L4-20 3 0H0Z" stroke="none"/>
-      <path d="M0 0v-33l-13-14m13 18 14-12M0-34l5-19M-19-59q-1-6 5-5-2-6 6-7m28 16q1-7-4-6-3-8-9-5m-33 26 6 4m11-20q6-5 11 0"/>
-    </g>
-    <g id="wing" stroke-width="1.4">
-      <path d="M0 0h163l16 15H-12z" fill="url(#hatch)"/><path d="M-12 15h191v4H-12zM-8 19h182v64H-8z" fill="var(--paper)"/>
-      <path d="M-6 19h178v64H-6z" fill="url(#tiles)" stroke="none" opacity=".5"/>
-      <path d="M-10 44h186v3H-10zm0 36h186v4H-10z" fill="var(--paper)"/>
-      <g transform="translate(1 23)" stroke-width="1"><use href="#bay"/><use href="#bay" x="25"/><use href="#bay" x="50"/><use href="#bay" x="75"/><use href="#bay" x="100"/><use href="#bay" x="125"/><use href="#bay" x="150"/></g>
-    </g>
-  </defs>
-  <circle cx="455" cy="70" r="49" fill="#de6544"/>
-  <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M12 142 87 99l10 2 51-33 19 9 27-14 33 22 21-6 40 31 64-30 40 12 44-17 28 14 31-23 13 4 23-14 71 51 15-3" fill="var(--paper)" stroke-width="1" opacity=".9"/>
-    <path d="M49 139 148 68l-18 21 21-9-32 29 48-32 27-14-8 13 8-3-14 19 35 29-173 26zm370-40 76-33-14 17 14-4-8 12 44-35-20 30 15-8-17 22 78 23z" fill="url(#hatch)" stroke="none" opacity=".65"/>
-    <path d="M31 117h81m5 0h27M70 54h74m6 0h25m-93-5h19q2-7 10-5 4-14 19-5 8-2 8 5h19M397 50h42m48 0h68m-89-5h17m6 0q9-10 19-7 3-8 14-6 10-12 18 0l17 2M202 97h32m301-8h62" opacity=".7"/>
-    <path d="M213 35q8-2 14 6 3-9 12-10m-51 14q6 0 10 6 5-6 10-6m41-26q6 0 9 5 3-6 10-7" stroke-width="1.8"/>
-    <use href="#wing" transform="translate(164 88)"/><use href="#wing" transform="translate(365 88)"/>
-    <g stroke-width="1.6" fill="var(--paper)">
-      <path d="M268 171V88l12-6h122l14 6v83z"/><path d="M266 91h152v5H266zM277 98h130v73H277z" fill="url(#tiles)"/>
-      <path d="M307 164V50h68v114z"/><path d="M305 53v-5h5v-8h6v6h4V34h5v7h5v-9h24v9h5v-7h5v12h4v-6h6v8h5v5Z"/>
-      <path d="M305 55h74v4h-74zM307 86h68v5h-68zM308 95h66m-66 4h66" />
-      <circle cx="342" cy="72" r="11"/><path d="M342 65v7l6 3M342 31V10m0 0 19 4-19 4" fill="#de6544"/>
-      <path d="M310 59h7v27h-7zm57 0h6v27h-6z" fill="url(#hatch)"/>
-      <g transform="translate(282 104)" stroke-width="1.1"><use href="#bay"/><use href="#bay" x="102"/><use href="#pane" x="32"/><use href="#pane" x="55"/><use href="#pane" x="78"/></g>
-      <path d="M304 165v-38h76v38h-76zM306 127l36-25 36 25z" /><path d="M314 125l28-18 28 18z" fill="url(#hatch)"/>
-      <use href="#arch" transform="translate(330 165) scale(1.35 1.22)"/><use href="#arch" transform="translate(308 165) scale(.82 1)"/><use href="#arch" transform="translate(361 165) scale(.82 1)"/>
-      <path d="M296 172v-4h7v-4h79v4h6v4zM303 168h81M303 128h78" />
-    </g>
-    <use href="#tree" transform="translate(169 171) scale(.76)"/><use href="#tree" transform="translate(121 170) scale(1.2)"/><use href="#tree" transform="translate(72 170) scale(.67)"/>
-    <use href="#tree" transform="translate(491 170) scale(.67)"/><use href="#tree" transform="translate(556 170) scale(1.38)"/><use href="#tree" transform="translate(598 170) scale(.62)"/>
-    <path d="M9 172h602M28 167h60m85-2h88m149 3h58m32-2h64" stroke-width="1.8"/>
-  </g>
-</svg>
+    <h1>獎助學金查詢</h1>
+    <div class="updated"><span>最後更新</span> <time datetime="2026-12-26">2026/12/26</time></div>
   </div>
-  <div class="layout">
-    <aside id="conditions" aria-label="個人條件">
-      <div class="split"><h2>我的條件</h2><button class="textBtn" id="clear">全部清除</button></div>
-      <p class="intake">各欄選填，資料在本機比對。<button class="examples" id="example">試填範例</button></p>
+  <section class="query" aria-label="查詢條件">
+    <div class="controlRow">
+      <div class="searchField">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="search" type="search" autocomplete="off" placeholder="搜尋獎學金" aria-label="搜尋獎學金、校名或系所">
+      </div>
+      <select id="scope" aria-label="方案來源" autocomplete="off">
+        <option value="all">全部來源</option><option value="school">校級獎助</option>
+        <option value="department">院系獎助</option><option value="public">政府與其他</option>
+      </select>
+    </div>
+    <form id="profile" autocomplete="off">
+      <div class="inputs" id="basic"></div>
       <div id="invalid" role="alert" hidden></div>
-      <form id="profile" autocomplete="off"></form>
-      <div class="privacy"><label><input id="remember" type="checkbox" autocomplete="off">記住條件、收藏與勾選進度</label><p id="privacyText" role="status">預設不儲存。共用裝置請勿勾選。</p><p>勾選後，資料會以未加密的形式保留在瀏覽器中，同一網域下的其他專案也可能讀取。</p></div>
-      <button id="jump">查看媒合結果 ↓</button>
-    </aside>
-    <section class="results" id="results" aria-labelledby="resultTitle">
-      <div class="split">
-        <h2 tabindex="-1" id="resultTitle">查詢結果<span id="rowCount"></span></h2>
-        <div class="controlRow">
-          <div class="searchField">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-            <input id="search" type="search" autocomplete="off" placeholder="搜尋校名、系所或獎學金" aria-label="搜尋校名、系所或獎學金">
-          </div>
-          <select id="scope" aria-label="方案來源" autocomplete="off">
-            <option value="all">全部來源</option><option value="school">校級獎助</option>
-            <option value="department">院系獎助</option><option value="public">政府與其他</option>
-          </select>
+      <button type="button" class="textBtn" id="clear">全部清除</button>
+      <details id="advanced">
+        <summary>更多條件<span id="filled"></span></summary>
+        <div id="groups"></div>
+        <div class="privacy"><label><input id="remember" type="checkbox" autocomplete="off">記住條件、收藏與勾選進度</label><p id="privacyText" role="status">預設不儲存。共用裝置請勿勾選。</p><p>勾選後，資料會以未加密的形式保留在瀏覽器中，同一網域下的其他專案也可能讀取。</p></div>
+        <div class="split">
+          <button type="button" class="textBtn" id="example">試填範例</button>
+          <button type="button" id="jump">查看媒合結果</button>
         </div>
-      </div>
-      <div class="sources">
-        <p id="coverage"></p>
-        <label id="limitSchool" hidden><input id="mine" type="checkbox" checked autocomplete="off">隱藏其他校系</label>
-      </div>
+      </details>
+    </form>
+  </section>
+  <section class="results" id="results" aria-labelledby="resultTitle">
+    <div class="sources">
+      <p id="coverage"></p>
+      <label id="limitSchool" hidden><input id="mine" type="checkbox" checked autocomplete="off">隱藏其他校系</label>
       <details id="campusLinks" hidden>
         <summary id="linksTitle"></summary>
         <p id="references"></p>
         <p class="sub">系網連結另列，可能包含校外轉貼、舊公告或已改址的頁面，不列入媒合數。只有點選 Google 搜尋時，才會帶入校網網域和系所名稱。</p>
         <ul id="postings"></ul>
       </details>
+    </div>
+    <div class="resultHead">
+      <h2 tabindex="-1" id="resultTitle">查詢結果<span id="rowCount" role="status"></span></h2>
       <div class="tabs" id="filters" role="group" aria-label="媒合狀態"></div>
-      <p id="summary" role="status"></p>
-      <div id="cards"></div>
-      <button type="button" class="textBtn" id="moreGrants" hidden></button>
-    </section>
-  </div>
+    </div>
+    <div id="cards"></div>
+    <button type="button" class="textBtn" id="moreGrants" hidden></button>
+  </section>
   <footer>非官方初篩工具　｜　初步相符只代表通過列出的條件，仍須查閱當期簡章與校內期限。金額除特別標註外均為新臺幣。日期以臺灣時間顯示。
     <p>校系選單及系所連結彙整自教育部 114 學年度 <a href="https://udb.moe.edu.tw/ulist/Resource" target="_blank" rel="noopener noreferrer">大專校院一覽表</a>、
       <a href="https://data.gov.tw/dataset/6091" target="_blank" rel="noopener noreferrer">大專校院名錄</a>、
@@ -3638,9 +3618,10 @@ if(typeof module!=="undefined") module.exports={evaluate,fields,validProfile,sch
 "use strict";
 const $ = id=>document.getElementById(id);
 const groups = [
-  ["就學與戶籍", "level year school major city resident score incomeStatus citizen mode"],
-  ["成績與獎懲", "passed conduct clean rank annualConduct"],
-  ["經濟與身分", "hardship special indigenous disability income eligible otherAward funded"],
+  ["", "school major level year"],
+  ["戶籍與就學", "city resident citizen mode"],
+  ["成績與獎懲", "score conduct passed clean rank annualConduct"],
+  ["經濟與身分", "incomeStatus hardship special indigenous disability income eligible otherAward funded"],
   ["青領與海外留學", "youth116 youthExcluded plan masterRoute doctorate"]
 ];
 const statusNames = {all:"全部",match:"初步相符",maybe:"待確認",no:"條件不符",closed:"已截止",saved:"收藏"};
@@ -3654,7 +3635,6 @@ const catalog=evaluate({},taipeiNow());
 const campuses=new Set(catalog.map(row=>row.school).filter(Boolean));
 const batchSize=12;
 let limit=batchSize;
-$("edition").append(create("strong",campuses.size)," 所大專校院　／　",create("strong",catalog.length)," 項獎助方案");
 let lastReference;
 function showReferences(school,major){
   const key=school+"/"+major;
@@ -3667,7 +3647,7 @@ function showReferences(school,major){
   const name=major && major!=="other"?major:"";
   const site=campus.sites[name];
   const notices=departmentNotices[site]||[];
-  $("linksTitle").textContent=notices.length?"另查系網公告與獎助連結（"+notices.length+"）":name?"另查系所獎助公告":"另查校網公告，選系可查系所連結";
+  $("linksTitle").textContent=notices.length?"系網公告與連結（"+notices.length+"）":name?"查系所公告":"查校網公告";
   const links=$("references");
   links.replaceChildren();
   if(site) links.append(external(site,"系所網站"));
@@ -3695,7 +3675,7 @@ function action(label,cls,fn) {
 function showChoice(key,value,label) {
   const control=$("f-"+key);
   control.value=value || "";
-  control.textContent=label || (key==="school"?"搜尋學校或選校別":"搜尋系所或科別");
+  control.textContent=label || (key==="school"?"搜尋學校":"搜尋系所");
   control.setAttribute("aria-label",fields[key][0]+"，"+control.textContent);
 }
 function updateChoices(school,major) {
@@ -3708,7 +3688,7 @@ function updateChoices(school,major) {
   showChoice("major",major,major && majors[major]);
   const notice=directory[school]?.notes?.[major];
   $("majorHint").textContent=notice ? notice+"。資格請依原簡章及入學年度確認。"
-    : "選校後可用系名、學程或招生分組搜尋。";
+    : "";
 }
 function choose(key) {
   const dialog=$("picker"), input=$("pickerQuery"), list=$("pickerList");
@@ -3791,15 +3771,18 @@ function choose(key) {
   dialog.showModal();
 }
 function setupForm() {
-  for(const [index,[name,keys]] of groups.entries()){
-    const group=create("details",undefined,"group");
-    group.open=index===0;
-    const inputs=create("div",undefined,"inputs");
-    group.append(create("summary",name),inputs);
+  for(const [name,keys] of groups){
+    const inputs=name?create("div",undefined,"inputs"):$("basic");
+    if(name){
+      const group=create("section");
+      group.append(create("h2",name),inputs);
+      if(keys.includes("incomeStatus")) group.append(create("p","所得採計人口因方案而異。若無法確定，請將所得留白。","sub"));
+      $("groups").append(group);
+    }
     for(const key of keys.split(" ")){
       const [caption,choices]=fields[key];
       if(key==="school" || key==="major"){
-        const label=create("label",caption,"wide");
+        const label=create("label",caption);
         const button=action("","picker",()=>choose(key));
         button.id="f-"+key;
         button.setAttribute("aria-haspopup","dialog");
@@ -3814,7 +3797,7 @@ function setupForm() {
         }
         continue;
       }
-      const label=create("label",caption,caption.length>7||["income","disability","eligible","plan"].includes(key)?"wide":"");
+      const label=create("label",caption,caption.length>7||["income","disability","eligible","plan","rank"].includes(key)?"wide":"");
       const control=create(typeof choices==="number"?"input":"select");
       control.name=key;
       control.id="f-"+key;
@@ -3828,8 +3811,6 @@ function setupForm() {
       label.append(control);
       inputs.append(label);
     }
-    if(index===2) group.append(create("p","所得採計人口因方案而異。若無法確定，請將所得留白。","sub"));
-    profile.append(group);
   }
   profile.onsubmit=e=>e.preventDefault();
   updateChoices("","");
@@ -3892,7 +3873,7 @@ function evidence(row) {
       const key=row.needs[0];
       line.append(action("補填條件","fill",()=>{
         const field=$("f-"+key);
-        field.closest("details").open=true;
+        if($("advanced").contains(field)) $("advanced").open=true;
         field.focus({preventScroll:true});
         field.scrollIntoView({block:"center"});
       }));
@@ -3981,6 +3962,8 @@ function card(row){
 function render(keepLimit=false){
   if(!keepLimit) limit=batchSize;
   const data=profileData(), now=taipeiNow();
+  const count=Object.keys(data).filter(key=>$("groups").contains($("f-"+key))).length;
+  $("filled").textContent=$("remember").checked?" · 已開啟記憶":count?" · 已填 "+count+" 項":" · 成績、戶籍、身分";
   const invalid=profile.querySelector(":invalid");
   $("invalid").hidden=!invalid;
   $("invalid").textContent=invalid?"成績請填 0 到 100。無效欄位將視為未填。":"";
@@ -3992,7 +3975,7 @@ function render(keepLimit=false){
   const mine=school && $("mine").checked;
   const countFor=scope=>catalog.filter(row=>inScope(row,scope,data.school,data.major)).length;
   $("coverage").textContent=school
-    ? school.name+" · "+(campuses.has(data.school)
+    ? (campuses.has(data.school)
       ? "校級 "+countFor("school")+" 項 · "+(data.major?"所選系所":"全校院系")+" "+countFor("department")+" 項"
       : "尚未收錄這所學校的獎助，仍可查政府方案。")
     : "";
@@ -4016,7 +3999,6 @@ function render(keepLimit=false){
   }
   const shown=rows.filter(row=>inTab(row,filterBy));
   $("rowCount").textContent=shown.length+" 項";
-  $("summary").textContent=(Object.keys(data).length?"選「資格與文件」看比對結果。":"選填學校與系所，可縮小查詢範圍。")+"申請前請核對當期公告。";
   const list=$("cards");
   list.replaceChildren(...shown.slice(0,limit).map(card));
   const more=$("moreGrants");
@@ -4055,8 +4037,8 @@ $("toNotices").onclick=()=>switchTab(true);
 $("search").oninput=()=>render();
 $("scope").onchange=()=>render();
 $("mine").onchange=()=>render();
-$("remember").onchange=e=>e.target.checked?persist():forget();
-$("jump").onclick=()=>{ $("resultTitle").focus(); $("results").scrollIntoView() };
+$("remember").onchange=e=>{e.target.checked?persist():forget();render(true)};
+$("jump").onclick=()=>{ $("advanced").open=false; $("resultTitle").focus(); $("results").scrollIntoView() };
 $("clear").onclick=()=>{
   if((saved.size||ready.size||Object.keys(profileData()).length||$("remember").checked) &&
      !confirm("清除所有條件、收藏、文件勾選與本機記錄？")) return;
